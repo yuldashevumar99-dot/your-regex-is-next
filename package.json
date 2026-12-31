@@ -1,0 +1,18 @@
+{
+  "name": "your-regex-is-next",
+  "version": "1.0.0",
+  "description": "Finds the regex that can freeze your server, and shows you the text that does it",
+  "homepage": "https://yuldashevumar99-dot.github.io/your-regex-is-next/",
+  "repository": { "type": "git", "url": "git+https://github.com/yuldashevumar99-dot/your-regex-is-next.git" },
+  "license": "MIT",
+  "author": "Umar Yuldoshev",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "your-regex-is-next": "bin/cli.js" },
+  "exports": "./src/index.js",
+  "files": ["bin", "src"],
+  "scripts": {
+    "test": "node --test",
+    "types": "npx --yes -p typescript@5.9 -p @types/node@22 tsc"
+  }
+}
