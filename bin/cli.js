@@ -54,7 +54,7 @@ if (!Number.isInteger(longest) || longest < 1) stop('--length needs a whole numb
 let files = 0;
 let dynamic = 0;
 for (const argument of positionals) {
-  const typed = /^\/(.+)\/([a-z]*)$/s.exec(argument);
+  const typed = /^\/(.+)\/([dgimsuvy]*)$/s.exec(argument); // A path like /app/src/routes isn't a regex.
   if (typed && !exists(argument)) {
     try {
       new RegExp(typed[1], typed[2]);
