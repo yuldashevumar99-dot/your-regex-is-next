@@ -21,7 +21,7 @@ export async function confirm(problem, fire, goal = 1000) {
     degree === Infinity ? length + Math.log(times) / Math.log(factor) : length * times ** (1 / Math.max(degree, 1.5));
 
   const shortest = attack.prefix.length + attack.pump.length + attack.suffix.length;
-  let length = problem.length;
+  let length = stretch(problem.length, 0.35); // A third of a second is enough to work out the rest.
   let killed = Infinity; // The shortest text that had to be stopped.
   let back = 1;
   /** @type {{ length: number, ms: number } | null} */

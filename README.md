@@ -54,8 +54,8 @@ NUMBERS
 1. **Read the regex** and draw a map: which character can come after which, and in how many ways.
 2. **Look for trouble on the map.** Either one text can go round the same loop in two ways, and every round doubles the work. Or two loops can share the same text, and every place to split it has to be tried.
 3. **Work out the ending.** A loop only gets stuck if the match fails in the end. So it follows all ways at once until it finds the letters that kill every one of them.
-4. **Count.** It has its own small regex engine that counts steps instead of taking the time, so the answer is the same on every computer. A test compares it with the real engine on 40,000 random regexes and texts.
-5. **Fire.** Counting is a theory. The text goes to the real engine, with a stopwatch.
+4. **Count.** It has its own small regex engine that counts steps instead of taking the time, so the answer is the same on every computer. Then it doubles the text. If the growth is as steep as before, it takes a long text to freeze it. If it's twice as steep, 30 characters can be enough. A test compares this engine with the real one on 40,000 random regexes and texts.
+5. **Fire.** Counting is a theory. The text goes to the real engine, with a stopwatch. That engine has tricks of its own. It knows that Latin letters can never match `[а-я]` and gives up at once, so the text gets one `ж`.
 
 ## What it can't do
 
