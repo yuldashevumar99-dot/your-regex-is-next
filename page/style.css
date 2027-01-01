@@ -144,3 +144,6 @@ pre.output { background: var(--glaze); color: var(--cobalt); border: 1px solid v
   .caption { flex-direction: column; align-items: stretch; }
   .caption p { min-height: 5.8em; flex: none; }
 }
+
+/* A regex that breaks in the middle of a line is hard to read. */
+p code { white-space: nowrap; }

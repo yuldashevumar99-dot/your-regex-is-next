@@ -18,9 +18,9 @@ npx github:yuldashevumar99-dot/your-regex-is-next src
 src/validate.js:1:30
   /^(\w+\s?)*$/
     ^^^^^^^^^
-  28 characters freeze it for a second. 40: 1.1 hours.
-  Proof: 27 characters took 372 ms on this computer.
-  "a".repeat(27) + "-"
+  29 characters freeze it for a second. 45: 18 hours.
+  Proof: 27 characters took 345 ms on this computer.
+  "a".repeat(28) + "-"
 
 Read 4 regexes in 1 file. 1 can freeze.
 ```
@@ -47,7 +47,21 @@ It leaves with 1 if something can freeze, and with 0 if nothing can.
 
 ## How good is it?
 
-NUMBERS
+I gave 3,000 random regexes from the 21,385 most used npm packages to this tool and to [recheck](https://github.com/makenowjust-labs/recheck) 5.0.0, the best checker I know. They gave the same answer for 2,993. I picked the regexes after the tool was finished, so it couldn't learn from them.
+
+Then the test that counts: who has a text of at most 100,000 characters that really freezes Node.js for a second?
+
+| | Froze |
+|:--|--:|
+| This tool | 523 |
+| recheck | 497 |
+| Either one | 530 |
+
+So more than one regex in six. Most of them need tens of thousands of characters, and many will never see a stranger's text. 12 need fewer than 100.
+
+The rule is mine, and recheck wasn't built for it. The regexes aren't in this repo, because some of them still aren't fixed.
+
+It finds the old bugs too. GitHub lists 277 fixed npm bugs of this kind. In 173 of them the fix changed a regex that is written in the code, and the tool finds 163. In the other 10, recheck finds nothing slow either. [Here's the list](bench/known.tsv).
 
 ## How it works
 
@@ -69,7 +83,7 @@ NUMBERS
 import { check } from 'your-regex-is-next';
 
 check('^(a+)+$');
-// { verdict: 'exponential', length: 28, attack: { prefix: 'a', pump: 'a', suffix: '0' }, ... }
+// { verdict: 'exponential', length: 30, attack: { prefix: '', pump: 'a', suffix: '0' }, ... }
 ```
 
 `verdict` is `exponential`, `polynomial`, `fine` or `unknown`. `length` is about how many characters freeze it for a second.

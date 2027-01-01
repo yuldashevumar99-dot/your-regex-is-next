@@ -62,9 +62,9 @@
       <pre tabindex="0" class="output"><code id="sample">src/validate.js:1:30
   /^(\w+\s?)*$/
     ^^^^^^^^^
-  28 characters freeze it for a second. 40: 1.1 hours.
-  Proof: 27 characters took 372 ms on this computer.
-  "a".repeat(27) + "-"</code></pre>
+  29 characters freeze it for a second. 45: 18 hours.
+  Proof: 27 characters took 345 ms on this computer.
+  "a".repeat(28) + "-"</code></pre>
     </section>
 
     <section>
@@ -90,7 +90,8 @@
 
     <section>
       <h2>How sure is it?</h2>
-      <p id="numbers"></p>
+      <p>I gave 3,000 random regexes from npm to this tool and to <a href="https://makenowjust-labs.github.io/recheck/">recheck</a>, the best checker I know. They gave the same answer for 2,993.</p>
+      <p>Then I fired their texts at Node.js. 523 of the regexes froze for a second with the text from here, and 497 with the text from recheck.</p>
     </section>
 
     <section>
