@@ -10,7 +10,7 @@ import { gun } from './fire.js';
 
 const HELP = `your-regex-is-next: finds the regex that can freeze your server
 
-  npx github:yuldashevumar99-dot/your-regex-is-next [options] <file, folder or /regex/> ...
+  npx github:UMAR-YULDOSHEV/your-regex-is-next [options] <file, folder or /regex/> ...
 
   --length <n>   The longest text a stranger can send you. Default 100000.
                  A regex is only reported if a text this long, or shorter, freezes it for a second.

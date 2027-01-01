@@ -4,14 +4,14 @@
 
 It finds the regex that can freeze your server, and shows you the text that does it.
 
-**[Try it in your browser](https://yuldashevumar99-dot.github.io/your-regex-is-next/)**. Nothing you paste leaves the page.
+**[Try it in your browser](https://umar-yuldoshev.github.io/your-regex-is-next/)**. Nothing you paste leaves the page.
 
 Every star up there is a visitor. A star turns when the server answers. The orange one types 28 characters into a name field that checks with `/^(\w+\s?)*$/`, and nobody gets an answer until that regex is done. On the page you can do this for real.
 
 ## Check your code
 
 ```
-npx github:yuldashevumar99-dot/your-regex-is-next src
+npx github:UMAR-YULDOSHEV/your-regex-is-next src
 ```
 
 ```
@@ -40,7 +40,7 @@ It leaves with 1 if something can freeze, and with 0 if nothing can.
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: yuldashevumar99-dot/your-regex-is-next@v1
+- uses: UMAR-YULDOSHEV/your-regex-is-next@v1
   with:
     path: src
 ```
@@ -92,4 +92,4 @@ check('^(a+)+$');
 
 Built with AI coding agents. The idea of proving a slow regex with a text that freezes it isn't mine, [recheck](https://github.com/makenowjust-labs/recheck) has done it for years. The fonts on the page are [Anybody](https://github.com/Etcetera-Type-Co/Anybody), [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Martian Mono](https://github.com/evilmartians/mono), all under the [Open Font License](page/fonts/OFL.txt).
 
-My first CVE was a slow regex. [Here's how that one worked](https://github.com/yuldashevumar99-dot/advisories/blob/main/pangolin-regex-freeze.md).
+My first CVE was a slow regex. [Here's how that one worked](https://github.com/UMAR-YULDOSHEV/advisories/blob/main/pangolin-regex-freeze.md).
