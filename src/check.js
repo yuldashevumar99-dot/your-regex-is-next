@@ -43,7 +43,7 @@ export function check(source, flags = '') {
   if (!suspects.length) return complete ? { verdict: 'fine' } : { verdict: 'unknown', reason: 'too big to search completely' };
 
   const program = compile(regex);
-  const { starts, endings } = edges(graph.sets);
+  const { starts, endings } = edges(graph.sets, forbidden(regex.node));
 
   // A suspect is only a theory. Give each one a quick try and keep those that really get slower.
   /** @type {{ attack: Attack, score: number, spans: [number, number][], loop: boolean }[]} */
@@ -61,7 +61,8 @@ export function check(source, flags = '') {
 
   /** @type {Problem | undefined} */
   let worst;
-  for (const { attack, spans, loop } of real.slice(0, 3)) {
+  for (const { attack, score, spans, loop } of real.slice(0, 3)) {
+    if (worst && score > worst.length) break; // Sorted, so the others need even more.
     const found = measure(program, attack, loop);
     if (found && (!worst || found.length < worst.length)) worst = { ...found, spans };
     if (worst?.verdict === 'exponential') break;
@@ -90,15 +91,31 @@ function pumps(steps, sets, source) {
   return /\\b/i.test(source) ? [...texts, ...texts.slice(1).map((t) => texts[0] + t), ...texts.slice(1).map((t) => t + texts[0])] : texts;
 }
 
-/** Beginnings and endings that might make the match fail at the last moment. @param {Set[]} sets */
-function edges(sets) {
+/** Beginnings and endings that might make the match fail at the last moment. @param {Set[]} sets @param {string[]} forbidden */
+function edges(sets, forbidden) {
   const narrow = sets.filter((s) => s.length && s[s.length - 1][1] !== MAX);
   const never = char(pick(negate(union(...narrow))));
   const outside = sets.slice(0, 10).flatMap((s) => char(pick(negate(s))));
   const within = sets.slice(0, 8).flatMap((s) => char(pick(s)));
   const last = never[0] ?? '\n';
-  const endings = [...never, ...outside, '', '\n', '\n\n', ...within, ...within.map((c) => c + last), '\na\n', `\n${last}\n`];
+  const endings = [...never, ...outside, '', ...forbidden, '\n', '\n\n', ...within, ...within.map((c) => c + last), ...within.map((c) => last + c), '\na\n', `\n${last}\n`, '\r'];
   return { starts: ['', ...never], endings: [...new Set(endings)] };
+}
+
+/** In a+(?!.*end) the match only fails if the text does end with "end". @param {import('./parse.js').Node} n @returns {string[]} */
+function forbidden(n) {
+  const here = n.type === 'look' && n.negative && !n.behind ? [shortestText(n.node)] : [];
+  const below = 'node' in n ? [n.node] : n.type === 'seq' ? n.items : n.type === 'alt' ? n.options : [];
+  return [...here, ...below.flatMap(forbidden)].filter((s, i, all) => s && all.indexOf(s) === i).slice(0, 6);
+}
+
+/** The shortest text this node accepts, more or less. @param {import('./parse.js').Node} n @returns {string} */
+function shortestText(n) {
+  if (n.type === 'set') return char(pick(n.set)).join('');
+  if (n.type === 'seq') return n.items.map(shortestText).join('');
+  if (n.type === 'alt') return n.options.map(shortestText).reduce((a, b) => (b.length < a.length ? b : a));
+  if (n.type === 'repeat') return shortestText(n.node).repeat(Math.min(n.min, 50));
+  return n.type === 'group' ? shortestText(n.node) : '';
 }
 
 /** About how many characters this attack needs, or 0 if it doesn't work. @param {ReturnType<typeof compile>} program @param {Attack} attack */
@@ -125,11 +142,10 @@ function tryOut(program, attack) {
  * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {boolean} loop @returns {Problem | null}
  */
 function measure(program, attack, loop) {
-  const limit = 4_000_000;
   const fixed = attack.prefix.length + attack.suffix.length;
   /** @type {Point[]} */
   const curve = [];
-  const fire = (/** @type {number} */ length) => {
+  const fire = (/** @type {number} */ length, /** @type {number} */ limit) => {
     const text = build(attack, length);
     const { steps, stopped } = run(program, text, limit);
     if (!stopped) curve.push({ length: text.length, steps });
@@ -138,7 +154,7 @@ function measure(program, attack, loop) {
 
   // Short texts first. Exponential shows itself within a few dozen characters.
   let exploded = false;
-  for (let length = fixed + attack.pump.length; length <= (loop ? 600 : 72) && !exploded; length += attack.pump.length * (length < 100 ? 1 : Math.ceil(length / 20 / attack.pump.length))) exploded = !fire(length);
+  for (let length = fixed + attack.pump.length; length <= (loop ? 600 : 72) && !exploded; length += attack.pump.length * (length < 100 ? 1 : Math.ceil(length / 20 / attack.pump.length))) exploded = !fire(length, 1_000_000);
   if (loop && exploded && curve.length > 1) {
     const last = curve[curve.length - 1];
     const back = curve[Math.max(0, curve.length - 1 - Math.max(1, Math.ceil(6 / attack.pump.length)))];
@@ -152,7 +168,12 @@ function measure(program, attack, loop) {
     }
   }
 
-  for (let length = 96; length < 50_000 && !exploded; length *= 1.5) exploded = !fire(Math.round(length));
+  // Then twice as long each time, until the next text would take too many steps.
+  for (let length = Math.max(128, 2 * fixed), expected = 0; length < 70_000 && !exploded && expected < 6_000_000; length *= 2) {
+    const before = curve[curve.length - 1]?.steps ?? 1;
+    exploded = !fire(length, 6_000_000);
+    expected = curve[curve.length - 1].steps * Math.min(64, Math.max(2, curve[curve.length - 1].steps / before));
+  }
   const last = curve[curve.length - 1];
   const half = curve.findLast((p) => p.length * 1.6 <= last.length) ?? curve[0];
   if (curve.length < 3) return null;

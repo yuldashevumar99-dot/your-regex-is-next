@@ -118,7 +118,7 @@ export function compile(regex) {
 const TOO_MANY = Symbol('too many steps');
 
 /**
- * Runs the regex on the text the way `regex.test(text)` does.
+ * Runs the regex on the text the way `regex.test(text)` does. With the g flag it goes on after every match, like replace().
  * @param {ReturnType<typeof compile>} program @param {string} text @param {number} [limit]
  * @returns {{ matched: boolean, steps: number, stopped: boolean, captures: number[] }}
  */
@@ -247,27 +247,34 @@ export function run(program, text, limit = Infinity) {
   }
 
   const sticky = regex.flags.includes('y');
+  const all = regex.flags.includes('g');
+  /** @type {number[]} */ let captures = []; // Of the first match.
+  let matched = false;
   try {
-    for (let start = 0; start <= length; start++) {
+    for (let start = 0; start <= length; ) {
       const end = go(0, start);
-      if (end >= 0) {
+      if (end >= 0 && !matched) {
+        matched = true;
         reg[0] = start;
         reg[1] = end;
-        return { matched: true, steps, stopped: false, captures: [...reg.slice(0, 2 * (regex.groups + 1))] };
+        captures = [...reg.slice(0, 2 * (regex.groups + 1))];
       }
+      if (end >= 0 ? !all : sticky) break;
       undo(0);
+      reg[0] = reg[1] = -1;
       top = 0;
-      if (sticky) break;
-      if (unicode) {
-        const c = text.charCodeAt(start);
-        const next = text.charCodeAt(start + 1);
-        if (c >= 0xd800 && c < 0xdc00 && next >= 0xdc00 && next < 0xe000) start++;
+      if (end > start) {
+        start = end;
+        continue;
       }
+      const c = text.charCodeAt(start);
+      const next = text.charCodeAt(start + 1);
+      start += unicode && c >= 0xd800 && c < 0xdc00 && next >= 0xdc00 && next < 0xe000 ? 2 : 1;
     }
-    return { matched: false, steps, stopped: false, captures: [] };
+    return { matched, steps, stopped: false, captures };
   } catch (error) {
     if (error !== TOO_MANY) throw error;
-    return { matched: false, steps, stopped: true, captures: [] };
+    return { matched, steps, stopped: true, captures };
   }
 }
 

@@ -211,6 +211,7 @@ export function parse(source, flags = '') {
         throw new Unsupported('set operations of the v flag');
       }
       const low = classPart();
+      if (sets && source.startsWith('--', at)) throw new Unsupported('set operations of the v flag');
       if (source[at] === '-' && source[at + 1] !== ']' && at + 1 < source.length) {
         const back = at;
         at++;

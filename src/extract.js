@@ -19,6 +19,8 @@ export function extract(code) {
   let braces = 0;
   let at = code.startsWith('#!') ? endOfLine(code, 0) : 0;
   let last = ''; // The piece before this one: a keyword, a sign, or 'value' for anything you could divide.
+  let line = 1;
+  let lineStart = 0;
 
   while (at < code.length) {
     const c = code[at];
@@ -30,7 +32,7 @@ export function extract(code) {
       continue;
     }
     if (c === '"' || c === "'") { at = string(code, at).end; last = 'value'; continue; }
-    if (c === '`') { at = template(at + 1); last = 'value'; continue; }
+    if (c === '`') { at = template(at + 1); last = afterTemplate(); continue; }
     if (/[\w$]|[^\0-\x7f]/.test(c)) {
       const from = at;
       while (at < code.length && /[\w$]|[^\0-\x7f]/.test(code[at])) at++;
@@ -57,7 +59,7 @@ export function extract(code) {
       if (templates.length && templates[templates.length - 1] === braces) {
         templates.pop();
         at = template(at + 1);
-        last = 'value';
+        last = afterTemplate();
         continue;
       }
       braces--;
@@ -106,6 +108,11 @@ export function extract(code) {
     return i;
   }
 
+  /** Code goes on either after the closing backtick or inside ${, where a slash starts a regex. */
+  function afterTemplate() {
+    return code[at - 1] === '{' ? '{' : 'value';
+  }
+
   /** RegExp( was just read. @param {number} from */
   function constructor(from) {
     let i = skipSpace(code, at);
@@ -144,11 +151,10 @@ export function extract(code) {
     return { text: raw ? body : unescape(body), end: end + 1 };
   }
 
-  /** @param {number} index */
+  /** Line and column, counted on from the last regex. @param {number} index */
   function place(index) {
-    const before = code.slice(0, index);
-    const line = before.split('\n').length;
-    return { index, line, column: index - (before.lastIndexOf('\n') + 1) + 1 };
+    for (let next; (next = code.indexOf('\n', lineStart)) >= 0 && next < index; line++) lineStart = next + 1;
+    return { index, line, column: index - lineStart + 1 };
   }
 }
 
