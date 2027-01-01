@@ -17,7 +17,7 @@ export const SLOW = {
   'Only with the i flag': ['^(a|A)*$', 'i'],
   'The shortest way round ends well, a longer one does not': [String.raw`^(?:<[^>]*>|[^\\]|\\.)*?>`, ''],
   'A loop that ends, but too late': [String.raw`^(?:\(.*?\)|.){0,40}$`, ''],
-  'A backreference to nothing': [String.raw`^(?:x[^"]+(?:=(")?[^"]*\1)?)*$`, ''],
+  'A backreference to nothing': [String.raw`^(?:(-)?x*\1x*y)+$`, ''],
   'Only with a foreign letter in the text': [String.raw`\s+год`, ''],
   'The same, but exponential': [String.raw`^(\w+\s?)*ё$`, ''],
 };

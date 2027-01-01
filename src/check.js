@@ -50,10 +50,12 @@ export function check(source, flags = '') {
 
   // A loop like {0,40} does come to an end, but often too late.
   const long = everyNode(regex.node).filter(isLong);
-  if (worst?.verdict !== 'exponential' && long.length) {
+  const short = worst?.verdict === 'exponential' ? worst.length : Infinity;
+  if (short > 60 && long.length) {
     const endless = buildGraph(regex, true);
     const found = attackAll(regex, program, endless, findSuspects(endless, false).suspects, { steps: 15_000_000 }, true);
-    if (found && (found.length - found.attack.prefix.length) / found.attack.pump.length <= Math.max(...long.map(mostRounds))) worst = found;
+    const lasts = found && (found.length - found.attack.prefix.length) / found.attack.pump.length <= Math.max(...long.map(mostRounds));
+    if (lasts && found.length < short) worst = found;
   }
   if (worst) return worst;
   return complete && budget.steps > 0 ? { verdict: 'fine' } : { verdict: 'unknown', reason: 'too big to search completely' };
@@ -183,21 +185,25 @@ const steepness = (from, to, times) => Math.log(to.steps / from.steps) / Math.lo
  * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {{ steps: number }} budget @returns {Try | null}
  */
 function tryOut(program, attack, budget) {
-  const LIMIT = 400_000;
   const fixed = attack.prefix.length + attack.suffix.length;
+  const fire = (/** @type {number} */ length) => {
+    const result = run(program, build(attack, length), 400_000);
+    budget.steps -= result.steps;
+    return result;
+  };
   /** @type {Point[]} */
   const points = [];
   let stuck = false;
   let grows = false;
-  for (let rounds = Math.max(1, Math.round(6 / attack.pump.length)); rounds <= 192; rounds *= 2) {
+  let rounds = Math.max(1, Math.round(6 / attack.pump.length));
+  for (; rounds <= 192; rounds *= 2) {
     const length = fixed + rounds * attack.pump.length;
     if (length > 8000 && grows) break;
-    const { steps, stopped, matched } = run(program, build(attack, length), LIMIT);
-    budget.steps -= steps;
-    points.push({ length, steps });
+    const { steps, stopped, matched } = fire(length);
     stuck = stopped;
     if (stopped) break;
     if (matched && rounds >= 6 && steps < 8 * length) return null;
+    points.push({ length, steps });
     // Twice the text should cost twice as much more. If not, something is growing.
     if (rounds >= 24 && !grows) {
       const [first, second] = points.slice(-3);
@@ -206,16 +212,17 @@ function tryOut(program, attack, budget) {
     }
   }
   const last = points[points.length - 1];
-  if (stuck && points.length > 2) points.pop(); // It had to stop, so this point is too low.
-  const [a, b] = points.slice(-2);
-  if (!b) return { length: last.length, wild: true };
-  const now = steepness(a, b, 2);
-  if (stuck && (points.length < 3 || now - steepness(points[points.length - 3], a, 2) > 0.8)) {
-    return { length: b.length + ((b.length - a.length) * Math.log(STEPS_PER_SECOND / b.steps)) / Math.log(b.steps / a.steps), wild: true };
+  if (!last) return { length: fixed + rounds * attack.pump.length, wild: true };
+  const before = points[points.length - 2] ?? last;
+  const now = steepness(before, last, 2);
+  if (stuck && (points.length < 3 || now - steepness(points[points.length - 3], before, 2) > 0.8)) {
+    // That looks exponential. Two more rounds show how fast it grows.
+    const more = Math.max(1.01, fire(last.length + 2 * attack.pump.length).steps / last.steps);
+    return { length: last.length + (2 * attack.pump.length * Math.log(STEPS_PER_SECOND / last.steps)) / Math.log(more), wild: true };
   }
   // Short texts hide slow growth. But a text that took all the steps it could get deserves a closer look.
   if (now < 1.4 && !stuck) return null;
-  return { length: b.length * (STEPS_PER_SECOND / b.steps) ** (1 / Math.max(now, 1.4)), wild: false };
+  return { length: last.length * (STEPS_PER_SECOND / last.steps) ** (1 / Math.max(now, 1.4)), wild: false };
 }
 
 /**
