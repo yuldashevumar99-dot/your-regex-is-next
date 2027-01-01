@@ -30,5 +30,3 @@ jobs:
       - run: npm run types
       - name: Its own regexes have to pass too
         uses: ./
-        with:
-          path: bin src page

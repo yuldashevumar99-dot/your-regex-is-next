@@ -29,7 +29,7 @@ export function* files(bytes) {
     const name = long || (folder ? `${folder}/` : '') + text(0, 100);
     at += 512 + Math.ceil(size / 512) * 512;
     if (type === 'L') long = body.toString('utf8').replace(/\0.*/s, '');
-    else if (type === 'x') long = /\d+ path=([^\n]*)\n/.exec(body.toString('utf8'))?.[1] ?? '';
+    else if (type === 'x') long = /^\d+ path=(.*)$/m.exec(body.toString('utf8'))?.[1] ?? '';
     else {
       long = '';
       if (type === '0') yield [name.replace(/^[^/]+\//, ''), body];
