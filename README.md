@@ -61,7 +61,7 @@ So more than one regex in six. Most of them need tens of thousands of characters
 
 The rule is mine, and recheck wasn't built for it. The regexes aren't in this repo, because some of them still aren't fixed.
 
-It finds the old bugs too. GitHub lists 277 fixed npm bugs of this kind. In 173 of them the fix changed a regex that is written in the code, and the tool finds 163. In the other 10, recheck finds nothing slow either. [Here's the list](bench/known.tsv).
+It finds the old bugs too. GitHub lists 191 fixed npm bugs of this kind. In 127 of them the fix changed a regex that is written in the code, and the tool finds 121. In the other 6, recheck finds nothing slow either. [Here's the list](bench/known.tsv).
 
 ## How it works
 
