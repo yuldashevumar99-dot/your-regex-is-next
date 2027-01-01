@@ -6,6 +6,7 @@ import { compile, run } from '../src/vm.js';
 // The step counter is a second regex engine. It is only worth something if it agrees with the first one.
 // So: thousands of random regexes on random texts, and both engines must find the same thing in the same place.
 
+const SETS = ['[\\w--a]', '[\\w&&[^b]]', '[[ab]c]', '[^[ab]1]', '[\\w--[a-c]--\\d]', '[[a-c]&&[b-d]&&\\w]', '[a-c[1-9]-]', '[\\p{L}--é]'];
 const ATOMS = ['a', 'b', 'c', '.', '\\w', '\\d', '\\s', '\\W', '\\S', '[ab]', '[^a]', '[a-c]', '[\\w-]', '\\b', '\\B', '^', '$', '-', '1', ' ', '\\n', 'é', '\\x61', '\\u0062'];
 const AGAIN = ['*', '+', '?', '*?', '+?', '??', '{2}', '{1,2}', '{0,3}?', '{2,}'];
 const FLAGS = ['', 'i', 'g', 'm', 's', 'u', 'gi', 'y', 'gm', 'gu', 'im', 'v'];
@@ -17,11 +18,11 @@ function dice(seed) {
   return { roll, pick: (/** @type {string[]} */ list) => list[Math.floor(roll() * list.length)] };
 }
 
-/** @param {ReturnType<typeof dice>} d @param {number} depth @param {{ count: number }} groups @returns {string} */
+/** @param {ReturnType<typeof dice>} d @param {number} depth @param {{ count: number, flags: string }} groups @returns {string} */
 function invent(d, depth, groups) {
   const r = d.roll();
   const deeper = () => invent(d, depth - 1, groups);
-  if (depth <= 0 || r < 0.35) return d.pick(ATOMS);
+  if (depth <= 0 || r < 0.35) return d.pick(groups.flags === 'v' ? [...ATOMS, ...SETS] : ATOMS);
   if (r < 0.6) return deeper() + deeper() + (d.roll() < 0.5 ? deeper() : '');
   if (r < 0.72) return `(?:${deeper()}|${deeper()})`;
   if (r < 0.82) return groups.count++, `(${deeper()})`;
@@ -37,8 +38,8 @@ test('the step counter finds what the real engine finds', () => {
   const d = dice(20270101);
   let compared = 0;
   while (compared < 40_000) {
-    const source = invent(d, 4, { count: 0 });
     const flags = d.pick(FLAGS);
+    const source = invent(d, 4, { count: 0, flags });
     let real;
     let program;
     try {

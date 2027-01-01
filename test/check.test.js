@@ -44,7 +44,7 @@ test('the line of code it prints is the text it fired', () => {
 });
 
 test('something it cannot read is not called fine', () => {
-  assert.equal(check('[a--b]+', 'v').verdict, 'unknown');
+  assert.equal(check('^\\p{RGI_Emoji}+$', 'v').verdict, 'unknown');
 });
 
 test('a broken regex throws, like in JavaScript', () => {

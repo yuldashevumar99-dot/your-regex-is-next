@@ -1,4 +1,4 @@
-import { ANY, DIGIT, DOT, SPACE, WORD, foldCase, negate, normalize, property, union } from './charset.js';
+import { ANY, DIGIT, DOT, SPACE, WORD, foldCase, intersect, negate, normalize, property, union } from './charset.js';
 
 /**
  * @typedef {import('./charset.js').Set} Set
@@ -207,11 +207,16 @@ export function parse(source, flags = '') {
     const parts = [];
     while (!eat(']')) {
       if (!more()) throw new Unsupported('unclosed class');
-      if (sets && (source[at] === '[' || source.startsWith('--', at) || source.startsWith('&&', at) || source.startsWith('\\q', at))) {
-        throw new Unsupported('set operations of the v flag');
-      }
+      if (sets && source.startsWith('\\q', at)) throw new Unsupported('\\q{} in a class');
+      // With the v flag a class can be [a--b] (a without b) or [a&&b] (only what both have).
+      if (sets && eat('--')) parts.push(intersect(parts.pop() ?? [], negate(classPart())));
+      else if (sets && eat('&&')) parts.push(intersect(parts.pop() ?? [], classPart()));
+      if (sets && /^(?:--|&&|\])/.test(source.slice(at, at + 2))) continue;
       const low = classPart();
-      if (sets && source.startsWith('--', at)) throw new Unsupported('set operations of the v flag');
+      if (sets && source.startsWith('--', at)) {
+        parts.push(low);
+        continue;
+      }
       if (source[at] === '-' && source[at + 1] !== ']' && at + 1 < source.length) {
         const back = at;
         at++;
@@ -228,7 +233,7 @@ export function parse(source, flags = '') {
     return negated ? negate(set) : set;
   }
 
-  const classPart = () => (eat('\\') ? escapedSet(true) : one(char()));
+  const classPart = () => (eat('\\') ? escapedSet(true) : sets && eat('[') ? characterClass() : one(char()));
   const single = (/** @type {Set} */ s) => s.length === 1 && s[0][0] === s[0][1];
 
   const node = alternatives();

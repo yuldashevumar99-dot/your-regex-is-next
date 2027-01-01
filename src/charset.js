@@ -47,6 +47,29 @@ export function intersect(a, b) {
   return out;
 }
 
+/**
+ * Cuts all characters into corners, so that no set can tell two characters of one corner apart.
+ * Trying one character from each corner is as good as trying all of them.
+ * @param {Set[]} sets Most important first, because it stops at about 20 corners. The corners come in the same order.
+ */
+export function corners(sets) {
+  /** @type {Set[]} */
+  let parts = [[[0, MAX]]];
+  for (const set of sets) {
+    if (parts.length > 12) break;
+    /** @type {Set[]} */ const rest = [];
+    parts = parts.map((part) => {
+      const inside = intersect(part, set);
+      const outside = intersect(part, negate(set));
+      if (!inside.length || !outside.length) return part;
+      rest.push(outside);
+      return inside;
+    });
+    parts.push(...rest);
+  }
+  return parts;
+}
+
 /** @param {Set} set @param {number} c */
 export function has(set, c) {
   let lo = 0;
