@@ -84,7 +84,7 @@ export function check(source, flags = '') {
   let worst;
   for (const { attack, score, spans, loop } of real.slice(0, 3)) {
     if (worst && score > worst.length) break; // Sorted, so the others need even more.
-    const found = measure(program, attack, loop);
+    const found = measure(program, shrink(program, attack, score, budget), loop);
     if (found && (!worst || found.length < worst.length)) worst = { ...found, spans };
     if (worst?.verdict === 'exponential') break;
   }
@@ -163,6 +163,21 @@ function tryOut(program, attack, budget) {
   const [a, b] = points.slice(-2);
   const slope = Math.log(b.steps / a.steps) / Math.log(b.length / a.length);
   return slope < 1.4 ? 0 : b.length * (STEPS_PER_SECOND / b.steps) ** (1 / slope);
+}
+
+/**
+ * Drops every character that isn't needed. A shorter round fits into the same text more often, and is easier to read.
+ * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {number} score @param {{ steps: number }} budget
+ */
+function shrink(program, attack, score, budget) {
+  for (const part of /** @type {const} */ (['pump', 'suffix', 'prefix'])) {
+    for (let i = Array.from(attack[part]).length - 1; i >= 0 && budget.steps > 0; i--) {
+      const shorter = { ...attack, [part]: Array.from(attack[part]).filter((_, at) => at !== i).join('') };
+      const better = shorter.pump ? tryOut(program, shorter, budget) : 0;
+      if (better && better <= score * 1.001) (attack = shorter), (score = better);
+    }
+  }
+  return attack;
 }
 
 /**

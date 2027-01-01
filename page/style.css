@@ -44,7 +44,7 @@ code, .box input, .box i { font-family: var(--mono); font-variant-ligatures: non
 
 .stage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 
-.tool { padding: 22px var(--gutter) 72px; max-width: 900px; width: 100%; justify-self: end; }
+.tool { padding: 22px var(--gutter) 64px; max-width: 1180px; }
 
 .top { display: flex; align-items: center; justify-content: space-between; }
 .top a:last-child { font-weight: 600; }
@@ -55,7 +55,7 @@ code, .box input, .box i { font-family: var(--mono); font-variant-ligatures: non
 }
 
 /* main.js stretches both lines until they touch the edge of the column. These numbers are for the moment before. */
-.title { margin: clamp(28px, 5vh, 56px) 0 0; font: 900 clamp(3rem, 8.4vw, 7.6rem)/.86 var(--display); letter-spacing: -.025em; white-space: nowrap; }
+.title { margin: clamp(28px, 5vh, 56px) 0 0; font: 900 clamp(3rem, 8.4vw, 11rem)/.86 var(--display); letter-spacing: -.025em; white-space: nowrap; }
 .title span { display: block; width: max-content; }
 .title span:first-child { font-stretch: 88%; }
 .title span:last-child { font-stretch: 132%; }
@@ -112,7 +112,7 @@ code, .box input, .box i { font-family: var(--mono); font-variant-ligatures: non
 
 .more {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 72px) clamp(32px, 6vw, 96px);
-  max-width: 1240px; margin: 0 auto; padding: clamp(56px, 8vw, 104px) var(--gutter);
+  max-width: 1320px; padding: clamp(40px, 5vw, 64px) var(--gutter) clamp(56px, 8vw, 104px);
 }
 .more h2 { margin: 0 0 12px; font: 800 1.6rem/1.1 var(--display); font-stretch: 120%; letter-spacing: -.01em; }
 .more section > p { max-width: 62ch; }
@@ -123,12 +123,12 @@ pre.output { background: var(--glaze); color: var(--cobalt); border: 1px solid v
 
 .foot {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px;
-  max-width: 1240px; margin: 0 auto; padding: 22px var(--gutter) 40px;
+  max-width: 1320px; padding: 22px var(--gutter) 40px;
 }
 
 @media (max-width: 960px) {
   .stage { grid-template-columns: minmax(0, 1fr); }
-  .tool { justify-self: stretch; max-width: none; padding-bottom: 40px; }
+  .tool { max-width: none; padding-bottom: 40px; }
   .title { font-size: clamp(3rem, 15.5vw, 8rem); }
   .wall { position: static; height: auto; }
   .wall canvas { flex: none; height: clamp(230px, 46vw, 340px); }
