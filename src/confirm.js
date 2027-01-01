@@ -20,27 +20,29 @@ export async function confirm(problem, fire, goal = 1000) {
   const stretch = (/** @type {number} */ length, /** @type {number} */ times) =>
     degree === Infinity ? length + Math.log(times) / Math.log(factor) : length * times ** (1 / Math.max(degree, 1.5));
 
+  const shortest = attack.prefix.length + attack.pump.length + attack.suffix.length;
   let length = problem.length;
-  let slowest = Infinity;
+  let killed = Infinity; // The shortest text that had to be stopped.
+  let back = 1;
   /** @type {{ length: number, ms: number } | null} */
   let best = null;
-  for (let i = 0; i < 9; i++) {
-    length = Math.min(LONGEST, Math.max(attack.prefix.length + attack.suffix.length + attack.pump.length, Math.round(length)));
-    if (length >= slowest) length = Math.floor((slowest + (best?.length ?? 0)) / 2);
-    const text = build(attack, length);
-    if (best && text.length <= best.length) break;
+  for (let i = 0; i < 12; i++) {
+    if (length >= killed || (best && length <= best.length)) length = Math.floor(((best?.length ?? shortest) + Math.min(killed, 2 * length)) / 2);
+    const text = build(attack, Math.min(LONGEST, Math.max(shortest, Math.round(length))));
+    if (text.length >= killed || (best && text.length <= best.length)) break; // No text fits in between.
     const ms = await fire(text, goal * 2);
     if (ms === null) {
-      slowest = text.length;
-      length = stretch(text.length, 1 / 8);
-      if (best && length <= best.length) break;
+      killed = text.length;
+      length = stretch(killed, 1 / 8 ** back);
+      back *= 2;
       continue;
     }
     if (!best || ms > best.ms) best = { length: text.length, ms };
     if (ms >= goal * 0.25 || text.length >= LONGEST) break;
     length = stretch(text.length, Math.min(64, (goal * 0.5) / Math.max(ms, 0.1)));
   }
-  if (!best) return null;
-  const enough = Math.max(1, Math.round(stretch(best.length, goal / best.ms)));
+  if (killed === Infinity && (!best || best.ms < goal * 0.1)) return null; // It never got slow. Some loops just end.
+  best ??= { length: killed, ms: goal * 2 };
+  const enough = Math.min(killed, Math.max(1, Math.round(stretch(best.length, goal / best.ms))));
   return enough > LONGEST ? null : { ...best, enough };
 }

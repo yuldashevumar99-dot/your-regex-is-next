@@ -1,10 +1,10 @@
 import { MAX, NEWLINE, WORD, corners, has, intersect, negate, pick, union } from './charset.js';
-import { buildGraph, findEndings, findSuspects, setsAfter } from './graph.js';
+import { buildGraph, findEndings, findSuspects, isLong, setsAfter } from './graph.js';
 import { Unsupported, parse } from './parse.js';
 import { compile, run } from './vm.js';
 
-/** Roughly what the engine in your browser gets through. Only used until a real run gives a real number. */
-const STEPS_PER_SECOND = 1_000_000_000;
+/** What V8 gets through on the computer I measured 1,600 regexes on. Only used until a real run gives a real number. */
+const STEPS_PER_SECOND = 4_000_000_000;
 
 /**
  * @typedef {{ prefix: string, pump: string, suffix: string }} Attack
@@ -38,23 +38,49 @@ export function check(source, flags = '') {
     if (!(error instanceof Unsupported)) throw error;
     return { verdict: 'unknown', reason: error.message };
   }
+  const program = compile(regex);
   const graph = buildGraph(regex);
   const { suspects, complete } = findSuspects(graph);
-  if (!suspects.length) return complete ? { verdict: 'fine' } : { verdict: 'unknown', reason: 'too big to search completely' };
+  const budget = { steps: 60_000_000 };
+  let worst = attackAll(regex, program, graph, suspects.filter((s) => !s.again), budget);
 
-  const program = compile(regex);
+  // The shortest way round a loop may be one that ends well. Then a longer one can still get stuck.
+  const others = suspects.filter((s) => s.again);
+  if (worst?.verdict !== 'exponential' && others.length) worst = attackAll(regex, program, graph, others, { steps: 15_000_000 }, true) ?? worst;
+
+  // A loop like {0,40} does come to an end, but often too late.
+  const long = everyNode(regex.node).filter(isLong);
+  if (worst?.verdict !== 'exponential' && long.length) {
+    const endless = buildGraph(regex, true);
+    const found = attackAll(regex, program, endless, findSuspects(endless, false).suspects, { steps: 15_000_000 }, true);
+    if (found && (found.length - found.attack.prefix.length) / found.attack.pump.length <= Math.max(...long.map(mostRounds))) worst = found;
+  }
+  if (worst) return worst;
+  return complete && budget.steps > 0 ? { verdict: 'fine' } : { verdict: 'unknown', reason: 'too big to search completely' };
+}
+
+/**
+ * A suspect is only a theory. This gives each one a quick try and returns the worst of those that really get slower.
+ * @param {import('./parse.js').Regex} regex @param {ReturnType<typeof compile>} program @param {ReturnType<typeof buildGraph>} graph
+ * @param {import('./graph.js').Suspect[]} suspects @param {{ steps: number }} budget @param {boolean} [onlyExponential]
+ * @returns {Problem | undefined}
+ */
+function attackAll(regex, program, graph, suspects, budget, onlyExponential = false) {
   const spell = (/** @type {number[]} */ text) => String.fromCodePoint(...text);
   const letters = (/** @type {string} */ text) => (regex.unicode ? Array.from(text, (c) => c.codePointAt(0) ?? 0) : Array.from({ length: text.length }, (_, i) => text.charCodeAt(i)));
   // The graph knows lookarounds, backreferences and \b only roughly. With those, some guessing is needed.
-  const { look, word, line } = features(regex.node);
+  const nodes = everyNode(regex.node);
+  const look = nodes.some((n) => n.type === 'look' || n.type === 'backref');
+  const word = nodes.some((n) => n.type === 'assert' && (n.kind === 'word' || n.kind === 'notword'));
+  const line = nodes.some((n) => n.type === 'assert' && n.kind === 'start' && n.multiline);
+  const ends = Math.max(0, ...nodes.map((n) => (n.type === 'repeat' && n.max !== Infinity ? n.max : 0)));
   const { ahead, behind, notBehind } = lookedFor(regex.node);
 
-  // A suspect is only a theory. Give each one a quick try and keep those that really get slower.
-  /** @type {{ attack: Attack, score: number, spans: [number, number][], loop: boolean }[]} */
+  /** @type {(Try & { attack: Attack, spans: [number, number][] })[]} */
   const real = [];
-  const budget = { steps: 50_000_000 };
-  for (const { prefix, pump, home, spans, kind } of suspects) {
-    if (budget.steps < (real.length ? 40_000_000 : 0)) break; // One way to freeze it is enough.
+  const enough = budget.steps - 10_000_000; // One way to freeze it is enough.
+  for (const { prefix, pump, home, spans } of suspects) {
+    if (budget.steps < (real.length ? enough : 0)) break;
     const many = (/** @type {Set} */ s) => s.length > 1 || (s.length === 1 && s[0][1] > s[0][0]);
     const near = setsAfter(graph, home);
     const parts = corners([near[0], ...(word ? [WORD] : []), ...(line ? [NEWLINE] : []), ...[...near, ...pump].filter(many), ...near, ...graph.sets]);
@@ -70,26 +96,27 @@ export function check(source, flags = '') {
       ];
       for (const suffix of new Set(endings)) {
         const attack = { prefix: start + prefix, pump: text, suffix };
-        const score = tryOut(program, attack, budget);
+        const result = tryOut(program, attack, budget);
         if (budget.steps < 0) break attempt;
-        if (!score) continue;
-        real.push({ attack, score, spans, loop: kind === 'loop' });
+        if (!result || (onlyExponential && !result.wild)) continue;
+        real.push({ ...result, attack, spans });
         break attempt;
       }
     }
   }
-  real.sort((a, b) => a.score - b.score);
+  real.sort((a, b) => Number(b.wild) - Number(a.wild) || a.length - b.length);
 
   /** @type {Problem | undefined} */
   let worst;
-  for (const { attack, score, spans, loop } of real.slice(0, 3)) {
-    if (worst && score > worst.length) break; // Sorted, so the others need even more.
-    const found = measure(program, foreign(program, shrink(program, attack, score, budget), graph.sets, budget), loop);
-    if (found && (!worst || found.length < worst.length)) worst = { ...found, spans };
-    if (worst?.verdict === 'exponential') break;
+  for (const { attack, length, wild, spans } of real.slice(0, 3)) {
+    if (worst && !wild && length > worst.length) break; // Sorted, so the others need even more.
+    const small = foreign(program, shrink(program, attack, length, budget), graph.sets, budget);
+    const found = measure(program, { ...small, pump: root(small.pump) }, ends);
+    if (!found || (onlyExponential && found.verdict !== 'exponential')) continue;
+    if (!worst || found.verdict === 'exponential' || found.length < worst.length) worst = { ...found, spans };
+    if (found.verdict === 'exponential') break;
   }
-  if (worst) return worst;
-  return complete && budget.steps > 0 ? { verdict: 'fine' } : { verdict: 'unknown', reason: 'too big to search completely' };
+  return worst;
 }
 
 /** @typedef {import('./charset.js').Set} Set */
@@ -109,33 +136,35 @@ function pumps(steps, parts, more, behind) {
   return more ? [...texts, ...texts.slice(0, 4).flatMap((t) => parts.slice(0, 4).map((p) => t + String.fromCodePoint(pick(p)))), ...behind.flatMap((b) => [b + texts[0], b])] : texts;
 }
 
-/** Which parts of this regex depend on more than the next character? @param {import('./parse.js').Node} n @returns {{ look: boolean, word: boolean, line: boolean }} */
-function features(n) {
-  const below = ('node' in n ? [n.node] : n.type === 'seq' ? n.items : n.type === 'alt' ? n.options : []).map(features);
-  return {
-    look: n.type === 'look' || n.type === 'backref' || below.some((f) => f.look),
-    word: (n.type === 'assert' && (n.kind === 'word' || n.kind === 'notword')) || below.some((f) => f.word),
-    line: (n.type === 'assert' && n.kind === 'start' && n.multiline) || below.some((f) => f.line),
-  };
+/** @typedef {import('./parse.js').Node} Node */
+
+/** @param {Node} n @returns {Node[]} */
+const inside = (n) => ('node' in n ? [n.node] : n.type === 'seq' ? n.items : n.type === 'alt' ? n.options : []);
+
+/** @param {Node} n @returns {Node[]} */
+const everyNode = (n) => [n, ...inside(n).flatMap(everyNode)];
+
+/** How many rounds this loop and the loops inside it can make, all together. @param {Node} n @returns {number} */
+const mostRounds = (n) => (n.type === 'repeat' ? n.max : 1) * Math.max(1, ...inside(n).map(mostRounds));
+
+/** "abab" is "ab" twice, so "ab" makes the same texts in smaller steps. @param {string} text */
+function root(text) {
+  for (let n = 1; n <= text.length / 2; n++) if (text.length % n === 0 && text.slice(0, n).repeat(text.length / n) === text) return text.slice(0, n);
+  return text;
 }
 
 /**
  * Texts that the lookarounds of this regex look for. In a+(?!.*end) the match only fails if the text does end with "end".
- * @param {import('./parse.js').Node} node @returns {{ ahead: string[], behind: string[], notBehind: string[] }}
+ * @param {Node} node @returns {{ ahead: string[], behind: string[], notBehind: string[] }}
  */
 function lookedFor(node) {
   const found = { ahead: new Set(), behind: new Set(), notBehind: new Set() };
-  (function walk(/** @type {import('./parse.js').Node} */ n) {
-    if (n.type === 'look') found[!n.behind ? 'ahead' : n.negative ? 'notBehind' : 'behind'].add(shortestText(n.node));
-    if ('node' in n) walk(n.node);
-    if (n.type === 'seq') n.items.forEach(walk);
-    if (n.type === 'alt') n.options.forEach(walk);
-  })(node);
+  for (const n of everyNode(node)) if (n.type === 'look') found[!n.behind ? 'ahead' : n.negative ? 'notBehind' : 'behind'].add(shortestText(n.node));
   const few = (/** @type {Iterable<string>} */ texts) => [...texts].filter(Boolean).slice(0, 6);
   return { ahead: few(found.ahead), behind: few(found.behind), notBehind: few(found.notBehind) };
 }
 
-/** The shortest text this node accepts, more or less. @param {import('./parse.js').Node} n @returns {string} */
+/** The shortest text this node accepts, more or less. @param {Node} n @returns {string} */
 function shortestText(n) {
   if (n.type === 'set') return n.set.length ? String.fromCodePoint(pick(n.set)) : '';
   if (n.type === 'seq') return n.items.map(shortestText).join('');
@@ -144,37 +173,62 @@ function shortestText(n) {
   return n.type === 'group' ? shortestText(n.node) : '';
 }
 
-/** About how many characters this attack needs, or 0 if it doesn't work. @param {ReturnType<typeof compile>} program @param {Attack} attack @param {{ steps: number }} budget */
+/** How steep is the growth between two points? 2: twice the text is four times the work. @param {Point} from @param {Point} to @param {number} times How much more text. */
+const steepness = (from, to, times) => Math.log(to.steps / from.steps) / Math.log(times);
+
+/**
+ * @typedef {{ length: number, wild: boolean }} Try  About how many characters it needs, and whether it looks exponential.
+ *
+ * Six characters, twelve, twenty-four: does it get slow?
+ * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {{ steps: number }} budget @returns {Try | null}
+ */
 function tryOut(program, attack, budget) {
+  const LIMIT = 400_000;
   const fixed = attack.prefix.length + attack.suffix.length;
   /** @type {Point[]} */
   const points = [];
-  for (const rounds of [6, 12, 24, 48, 96, 192]) {
+  let stuck = false;
+  let grows = false;
+  for (let rounds = Math.max(1, Math.round(6 / attack.pump.length)); rounds <= 192; rounds *= 2) {
     const length = fixed + rounds * attack.pump.length;
-    if (length > 8000 && points.length > 2) break;
-    const { steps, stopped, matched } = run(program, build(attack, length), 400_000);
+    if (length > 8000 && grows) break;
+    const { steps, stopped, matched } = run(program, build(attack, length), LIMIT);
     budget.steps -= steps;
-    if (stopped) return length;
-    if (matched && steps < 8 * length) return 0;
     points.push({ length, steps });
+    stuck = stopped;
+    if (stopped) break;
+    if (matched && rounds >= 6 && steps < 8 * length) return null;
     // Twice the text should cost twice as much more. If not, something is growing.
-    if (rounds === 24 && steps - points[1].steps < 2.2 * (points[1].steps - points[0].steps)) return 0;
+    if (rounds >= 24 && !grows) {
+      const [first, second] = points.slice(-3);
+      if (steps - second.steps < 2.2 * (second.steps - first.steps)) return null;
+      grows = true;
+    }
   }
+  const last = points[points.length - 1];
+  if (stuck && points.length > 2) points.pop(); // It had to stop, so this point is too low.
   const [a, b] = points.slice(-2);
-  const slope = Math.log(b.steps / a.steps) / Math.log(b.length / a.length);
-  return slope < 1.4 ? 0 : b.length * (STEPS_PER_SECOND / b.steps) ** (1 / slope);
+  if (!b) return { length: last.length, wild: true };
+  const now = steepness(a, b, 2);
+  if (stuck && (points.length < 3 || now - steepness(points[points.length - 3], a, 2) > 0.8)) {
+    return { length: b.length + ((b.length - a.length) * Math.log(STEPS_PER_SECOND / b.steps)) / Math.log(b.steps / a.steps), wild: true };
+  }
+  // Short texts hide slow growth. But a text that took all the steps it could get deserves a closer look.
+  if (now < 1.4 && !stuck) return null;
+  return { length: b.length * (STEPS_PER_SECOND / b.steps) ** (1 / Math.max(now, 1.4)), wild: false };
 }
 
 /**
  * Drops every character that isn't needed. A shorter round fits into the same text more often, and is easier to read.
- * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {number} score @param {{ steps: number }} budget
+ * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {number} length @param {{ steps: number }} budget
  */
-function shrink(program, attack, score, budget) {
+function shrink(program, attack, length, budget) {
   for (const part of /** @type {const} */ (['pump', 'suffix', 'prefix'])) {
+    if (part === 'pump' && root(attack.pump) !== attack.pump) continue; // That one gets a lot shorter later.
     for (let i = Array.from(attack[part]).length - 1; i >= 0 && budget.steps > 0; i--) {
       const shorter = { ...attack, [part]: Array.from(attack[part]).filter((_, at) => at !== i).join('') };
-      const better = shorter.pump ? tryOut(program, shorter, budget) : 0;
-      if (better && better <= score * 1.001) (attack = shorter), (score = better);
+      const result = shorter.pump ? tryOut(program, shorter, budget) : null;
+      if (result && result.length <= length * 1.001) (attack = shorter), ({ length } = result);
     }
   }
   return attack;
@@ -188,12 +242,12 @@ function shrink(program, attack, score, budget) {
 function foreign(program, attack, sets, budget) {
   const never = union(...sets.filter((s) => s.length && s[0][0] > 0xff));
   if (!never.length || /[^\0-\xff]/.test(attack.prefix + attack.pump + attack.suffix)) return attack;
-  const score = tryOut(program, attack, budget);
+  const length = tryOut(program, attack, budget)?.length ?? 0;
   const letters = ['ж', 'あ', '…'].sort((a, b) => Number(has(never, a.charCodeAt(0))) - Number(has(never, b.charCodeAt(0))));
   for (const letter of letters) {
     for (const next of [{ ...attack, suffix: letter }, { ...attack, suffix: attack.suffix + letter }, { ...attack, prefix: letter + attack.prefix }]) {
-      const still = tryOut(program, next, budget);
-      if (still && still <= score * 1.05) return next;
+      const result = tryOut(program, next, budget);
+      if (result && result.length <= length * 1.05) return next;
     }
   }
   return attack;
@@ -201,45 +255,51 @@ function foreign(program, attack, sets, budget) {
 
 /**
  * Fires longer and longer texts and counts the steps.
- * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {boolean} loop @returns {Problem | null}
+ * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {number} ends The longest loop that ends: 1000 for {0,1000}.
+ * @returns {Problem | null}
  */
-function measure(program, attack, loop) {
+function measure(program, attack, ends) {
   const fixed = attack.prefix.length + attack.suffix.length;
-  /** @type {Point[]} */
+  /** @type {(Point & { rounds: number })[]} */
   const curve = [];
-  const fire = (/** @type {number} */ length, /** @type {number} */ limit) => {
-    const text = build(attack, length);
-    const { steps, stopped } = run(program, text, limit);
-    if (!stopped) curve.push({ length: text.length, steps });
-    return !stopped;
+  let rounds = 1;
+  let next = 0; // About how many steps the next text will take.
+  const climb = (/** @type {number} */ limit) => {
+    for (; fixed + rounds * attack.pump.length < 70_000 && next < limit; rounds = Math.max(rounds + 1, Math.floor(rounds * (rounds < 20 ? 1.25 : 1.5)))) {
+      const text = build(attack, fixed + rounds * attack.pump.length);
+      const { steps, stopped } = run(program, text, limit);
+      if (stopped) break;
+      next = curve.length > 8 ? steps * (steps / curve[curve.length - 1].steps) : steps;
+      curve.push({ rounds, length: text.length, steps });
+    }
   };
 
-  // Short texts first. Exponential shows itself within a few dozen characters.
-  let exploded = false;
-  for (let length = fixed + attack.pump.length; length <= (loop ? 600 : 72) && !exploded; length += attack.pump.length * (length < 100 ? 1 : Math.ceil(length / 20 / attack.pump.length))) exploded = !fire(length, 1_000_000);
-  if (exploded && curve.length > 1) {
+  // Twice the text: how steep is the growth now, and how steep was it before? For polynomial growth that stays the same: 2, 2, 2.
+  // For exponential growth it doubles as well: 2, 4, 8.
+  const look = () => {
+    const upTo = (/** @type {number} */ most) => curve.findLast((p) => p.rounds <= most) ?? curve[0];
     const last = curve[curve.length - 1];
-    const back = curve[Math.max(0, curve.length - 1 - Math.max(1, Math.ceil(6 / attack.pump.length)))];
-    const middle = curve[curve.length >> 1];
-    const slope = (/** @type {Point} */ from, /** @type {Point} */ to) => Math.log(to.steps / from.steps) / Math.log(to.length / from.length);
-    const factor = (last.steps / back.steps) ** (1 / (last.length - back.length));
-    // Polynomial growth is a straight line on logarithmic paper. Exponential growth bends up.
-    if (curve.length < 5 || slope(middle, last) > 1.25 * slope(curve[1], middle)) {
-      const length = Math.round(last.length + Math.log(STEPS_PER_SECOND / last.steps) / Math.log(factor));
-      return { verdict: 'exponential', degree: Infinity, factor, attack, length, spans: [], curve };
-    }
+    const half = upTo(Math.ceil(last.rounds / 2));
+    const quarter = upTo(Math.max(1, Math.floor(half.rounds / 2)));
+    const now = steepness(half, last, last.rounds / half.rounds);
+    return { last, back: upTo(last.rounds - 2), now, bend: now - steepness(quarter, half, half.rounds / quarter.rounds) };
+  };
+  climb(3_000_000);
+  if (curve.length < 3) return null;
+  let { last, back, now, bend } = look();
+  if (bend < 1 && (ends > 50 || now > 3.3)) {
+    // These texts were too short to get past the end of the loop, or to say how steep it is. Look further.
+    climb(now > 3.3 ? 30_000_000 : Math.min(30_000_000, 20 * ends ** 2));
+    ({ last, back, now, bend } = look());
   }
 
-  // Then twice as long each time, until the next text would take too many steps.
-  for (let length = Math.max(128, 2 * fixed), expected = 0; length < 70_000 && !exploded && expected < 6_000_000; length *= 2) {
-    const before = curve[curve.length - 1]?.steps ?? 1;
-    exploded = !fire(length, 6_000_000);
-    expected = curve[curve.length - 1].steps * Math.min(64, Math.max(2, curve[curve.length - 1].steps / before));
+  if (bend > 1) {
+    const factor = (last.steps / back.steps) ** (1 / (last.length - back.length));
+    const length = Math.round(last.length + Math.log(STEPS_PER_SECOND / last.steps) / Math.log(factor));
+    return { verdict: 'exponential', degree: Infinity, factor, attack, length, spans: [], curve };
   }
-  const last = curve[curve.length - 1];
-  const half = curve.findLast((p) => p.length * 1.6 <= last.length) ?? curve[0];
-  if (curve.length < 3) return null;
-  const degree = Math.log(last.steps / half.steps) / Math.log(last.length / half.length);
+  // Short texts still hide a part of the growth, and the bend says how much.
+  const degree = now + Math.max(0, bend);
   if (degree < 1.6) return null;
   const length = Math.round(last.length * (STEPS_PER_SECOND / last.steps) ** (1 / degree));
   return { verdict: 'polynomial', degree: Math.round(degree), factor: 1, attack, length, spans: [], curve };

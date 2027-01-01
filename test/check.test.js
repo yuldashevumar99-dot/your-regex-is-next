@@ -43,6 +43,26 @@ test('the line of code it prints is the text it fired', () => {
   }
 });
 
+test('the proof never claims more than the engine showed', async () => {
+  const attack = { prefix: '', pump: 'a', suffix: '!' };
+  const exponential = { verdict: /** @type {const} */ ('exponential'), degree: Infinity, factor: 2, attack, length: 30, spans: [], curve: [] };
+  const polynomial = { ...exponential, verdict: /** @type {const} */ ('polynomial'), degree: 2, factor: 1, length: 20_000 };
+  /** An engine that needs this many milliseconds. @param {(length: number) => number} time */
+  const engine = (time) => (/** @type {string} */ text, /** @type {number} */ limit) => (time(text.length) > limit ? null : time(text.length));
+
+  const good = await confirm(exponential, engine((n) => 2 ** (n - 25)));
+  assert.ok(good && Math.abs(good.enough - 35) <= 1, JSON.stringify(good));
+  const far = await confirm(polynomial, engine((n) => (n / 2000) ** 2));
+  assert.ok(far && Math.abs(far.enough / 63_246 - 1) < 0.01, JSON.stringify(far));
+  const near = await confirm({ ...exponential, length: 90 }, engine((n) => 2 ** (n - 25)));
+  assert.ok(near && near.enough <= 36, `found its way back: ${JSON.stringify(near)}`);
+
+  assert.equal(await confirm(exponential, engine((n) => 2 ** Math.min(n - 25, 3))), null, 'a loop that ends before it gets slow');
+  assert.equal(await confirm(polynomial, engine(() => 0.01)), null, 'an engine that is too clever');
+  const steep = await confirm({ ...exponential, factor: 50 }, engine((n) => 50 ** (n - 30)));
+  assert.ok(steep && steep.enough <= 32, `one more character is enough to get stuck: ${JSON.stringify(steep)}`);
+});
+
 test('something it cannot read is not called fine', () => {
   assert.equal(check('^\\p{RGI_Emoji}+$', 'v').verdict, 'unknown');
 });

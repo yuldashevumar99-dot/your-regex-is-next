@@ -15,6 +15,9 @@ export const SLOW = {
   'Hidden behind a lookahead': ['^(?=(a+)+b)a', ''],
   'Hidden behind a backreference': [String.raw`^(?:(a)\1?)+$`, ''],
   'Only with the i flag': ['^(a|A)*$', 'i'],
+  'The shortest way round ends well, a longer one does not': [String.raw`^(?:<[^>]*>|[^\\]|\\.)*?>`, ''],
+  'A loop that ends, but too late': [String.raw`^(?:\(.*?\)|.){0,40}$`, ''],
+  'A backreference to nothing': [String.raw`^(?:x[^"]+(?:=(")?[^"]*\1)?)*$`, ''],
   'Only with a foreign letter in the text': [String.raw`\s+год`, ''],
   'The same, but exponential': [String.raw`^(\w+\s?)*ё$`, ''],
 };
@@ -29,6 +32,8 @@ export const FINE = {
   'without the i flag': ['^(a|A)*$', ''],
   'a loop that can never fail': ['(a+)+', ''],
   'a date': [String.raw`^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$`, ''],
+  'two ways, but not often enough': ['^(a|a){0,20}$', ''],
+  'a long loop that ends': [String.raw`\[[^\]]{0,1000}\]`, ''],
   'no loop at all': ['hello', ''],
   'nothing': ['(?:)', ''],
 };
