@@ -42,18 +42,20 @@ export function check(source, flags = '') {
   const graph = buildGraph(regex);
   const { suspects, complete } = findSuspects(graph);
   const budget = { steps: 60_000_000 };
-  let worst = attackAll(regex, program, graph, suspects.filter((s) => !s.again), budget);
+  // Only a loop that can be read in two ways is exponential. A long row of loops just looks like it for a while.
+  const growth = suspects.some((s) => s.kind === 'loop') || !complete ? 'any' : 'polynomial';
+  let worst = attackAll(regex, program, graph, suspects.filter((s) => !s.again), budget, growth);
 
   // The shortest way round a loop may be one that ends well. Then a longer one can still get stuck.
   const others = suspects.filter((s) => s.again);
-  if (worst?.verdict !== 'exponential' && others.length) worst = attackAll(regex, program, graph, others, { steps: 15_000_000 }, true) ?? worst;
+  if (worst?.verdict !== 'exponential' && others.length) worst = attackAll(regex, program, graph, others, { steps: 15_000_000 }, 'exponential') ?? worst;
 
   // A loop like {0,40} does come to an end, but often too late.
   const long = everyNode(regex.node).filter(isLong);
   const short = worst?.verdict === 'exponential' ? worst.length : Infinity;
   if (short > 60 && long.length) {
     const endless = buildGraph(regex, true);
-    const found = attackAll(regex, program, endless, findSuspects(endless, false).suspects, { steps: 15_000_000 }, true);
+    const found = attackAll(regex, program, endless, findSuspects(endless, false).suspects, { steps: 15_000_000 }, 'exponential');
     const lasts = found && (found.length - found.attack.prefix.length) / found.attack.pump.length <= Math.max(...long.map(mostRounds));
     if (lasts && found.length < short) worst = found;
   }
@@ -64,10 +66,10 @@ export function check(source, flags = '') {
 /**
  * A suspect is only a theory. This gives each one a quick try and returns the worst of those that really get slower.
  * @param {import('./parse.js').Regex} regex @param {ReturnType<typeof compile>} program @param {ReturnType<typeof buildGraph>} graph
- * @param {import('./graph.js').Suspect[]} suspects @param {{ steps: number }} budget @param {boolean} [onlyExponential]
+ * @param {import('./graph.js').Suspect[]} suspects @param {{ steps: number }} budget @param {'any' | 'exponential' | 'polynomial'} growth What to look for.
  * @returns {Problem | undefined}
  */
-function attackAll(regex, program, graph, suspects, budget, onlyExponential = false) {
+function attackAll(regex, program, graph, suspects, budget, growth) {
   const spell = (/** @type {number[]} */ text) => String.fromCodePoint(...text);
   const letters = (/** @type {string} */ text) => (regex.unicode ? Array.from(text, (c) => c.codePointAt(0) ?? 0) : Array.from({ length: text.length }, (_, i) => text.charCodeAt(i)));
   // The graph knows lookarounds, backreferences and \b only roughly. With those, some guessing is needed.
@@ -100,7 +102,7 @@ function attackAll(regex, program, graph, suspects, budget, onlyExponential = fa
         const attack = { prefix: start + prefix, pump: text, suffix };
         const result = tryOut(program, attack, budget);
         if (budget.steps < 0) break attempt;
-        if (!result || (onlyExponential && !result.wild)) continue;
+        if (!result || (growth === 'exponential' && !result.wild)) continue;
         real.push({ ...result, attack, spans });
         break attempt;
       }
@@ -113,8 +115,8 @@ function attackAll(regex, program, graph, suspects, budget, onlyExponential = fa
   for (const { attack, length, wild, spans } of real.slice(0, 3)) {
     if (worst && !wild && length > worst.length) break; // Sorted, so the others need even more.
     const small = foreign(program, shrink(program, attack, length, budget), graph.sets, budget);
-    const found = measure(program, { ...small, pump: root(small.pump) }, ends);
-    if (!found || (onlyExponential && found.verdict !== 'exponential')) continue;
+    const found = measure(program, { ...small, pump: root(small.pump) }, ends, growth !== 'polynomial');
+    if (!found || (growth === 'exponential' && found.verdict !== 'exponential')) continue;
     if (!worst || found.verdict === 'exponential' || found.length < worst.length) worst = { ...found, spans };
     if (found.verdict === 'exponential') break;
   }
@@ -263,9 +265,10 @@ function foreign(program, attack, sets, budget) {
 /**
  * Fires longer and longer texts and counts the steps.
  * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {number} ends The longest loop that ends: 1000 for {0,1000}.
+ * @param {boolean} explosive Can this regex be exponential at all?
  * @returns {Problem | null}
  */
-function measure(program, attack, ends) {
+function measure(program, attack, ends, explosive) {
   const fixed = attack.prefix.length + attack.suffix.length;
   /** @type {(Point & { rounds: number })[]} */
   const curve = [];
@@ -294,13 +297,14 @@ function measure(program, attack, ends) {
   climb(3_000_000);
   if (curve.length < 3) return null;
   let { last, back, now, bend } = look();
-  if (bend < 1 && (ends > 50 || now > 3.3)) {
+  const explodes = explosive && bend > 1;
+  if (!explodes && (ends > 50 || now > 3.3)) {
     // These texts were too short to get past the end of the loop, or to say how steep it is. Look further.
     climb(now > 3.3 ? 30_000_000 : Math.min(30_000_000, 20 * ends ** 2));
     ({ last, back, now, bend } = look());
   }
 
-  if (bend > 1) {
+  if (explodes) {
     const factor = (last.steps / back.steps) ** (1 / (last.length - back.length));
     const length = Math.round(last.length + Math.log(STEPS_PER_SECOND / last.steps) / Math.log(factor));
     return { verdict: 'exponential', degree: Infinity, factor, attack, length, spans: [], curve };

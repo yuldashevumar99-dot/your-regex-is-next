@@ -31,6 +31,7 @@ test('exponential and polynomial are told apart', () => {
   assert.equal(grows('^a*a*$'), 2);
   assert.equal(grows('^a*a*a*$'), 3);
   assert.equal(grows('a+$'), 2, 'the search itself is a loop too');
+  assert.ok(grows(String.raw`\{.*a.*b.*c.*d.*\}`) < 9, 'a long row of loops only looks exponential for a while');
 });
 
 test('the line of code it prints is the text it fired', () => {

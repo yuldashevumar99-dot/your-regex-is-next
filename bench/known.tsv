@@ -166,7 +166,7 @@ GHSA-rw72-v6c7-hf9r	CVE-2020-36830	urlregex	0.5.0	0.5.1	0	the fix changed no wri
 GHSA-mpg4-rc92-vx8v	CVE-2024-41818	fast-xml-parser	4.4.0	4.4.1	0	the fix changed no written regex	
 GHSA-8h55-q5qq-p685	CVE-2024-41655	tf2-item-format	5.9.13	5.9.14	10	not found	
 GHSA-952p-6rrq-rcjv	CVE-2024-4067	micromatch	4.0.7	4.0.8	1	found	44653
-GHSA-4gmj-3p3h-gm8h	CVE-2024-27088	es5-ext	0.10.62	0.10.63	3	found	35
+GHSA-4gmj-3p3h-gm8h	CVE-2024-27088	es5-ext	0.10.62	0.10.63	3	found	36
 GHSA-m3f4-957x-m785	CVE-2021-4437	@lambda-middleware/json-deserializer	-	1.1.0	0	not on npm any more	
 GHSA-9h6g-pr28-7cqp	-	nodemailer	6.9.8	6.9.9	1	found	10181
 GHSA-x3v3-8xg8-8v72	CVE-2023-50249	@sentry/astro	7.86.0	7.87.0	0	the fix changed no written regex	
