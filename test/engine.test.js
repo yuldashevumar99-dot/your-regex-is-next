@@ -52,11 +52,11 @@ test('the step counter finds what the real engine finds', () => {
     for (let i = 0; i < 4; i++) {
       const text = Array.from({ length: Math.floor(d.roll() * 9) }, () => d.pick(LETTERS)).join('');
       real.lastIndex = 0;
-      const expected = real.exec(text);
+      /** @type {RegExpExecArray | null} */ const expected = real.exec(text);
       if (expected && inEmoji(text, expected.index)) continue;
       const { matched, stopped, captures } = run(program, text, 2_000_000);
       if (stopped) continue;
-      const found = matched ? Array.from({ length: captures.length / 2 }, (_, g) => (captures[2 * g + 1] < 0 ? undefined : text.slice(captures[2 * g], captures[2 * g + 1]))) : null;
+      /** @type {(string | undefined)[] | null} */ const found = matched ? Array.from({ length: captures.length / 2 }, (_, g) => (captures[2 * g + 1] < 0 ? undefined : text.slice(captures[2 * g], captures[2 * g + 1]))) : null;
       assert.deepEqual(found, expected && [...expected], `/${source}/${flags} on ${JSON.stringify(text)}`);
       if (expected) assert.equal(captures[0], expected.index);
       compared++;

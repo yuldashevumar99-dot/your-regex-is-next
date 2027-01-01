@@ -1,0 +1,146 @@
+/* The same glaze and porcelain as the rest of my site. The tiles are the loud part, everything else stays quiet. */
+@font-face { font-family: "Anybody"; src: url("fonts/anybody.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --porcelain: #EEF1F3;
+  --glaze: #F8FAFB;
+  --cobalt: #1C2B7A;
+  --cobalt-soft: #4A5694;
+  --slip: #C9D0E0;
+  --turquoise: #0B7570;
+  --saffron: #C98A10;
+  --saffron-ink: #8A5E07;
+
+  --display: "Anybody", "Arial Narrow", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "Cascadia Mono", monospace;
+  --gutter: clamp(18px, 4vw, 56px);
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--porcelain);
+  color: var(--cobalt);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+p { margin: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 3px; }
+code, .box input, .box i { font-family: var(--mono); font-variant-ligatures: none; }
+
+.skip { position: absolute; left: 8px; top: -60px; z-index: 2; padding: 8px 14px; background: var(--cobalt); color: var(--porcelain); }
+.skip:focus { top: 8px; }
+
+/* ---------- the tool on the left, the wall on the right ---------- */
+
+.stage { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+
+.tool { padding: 22px var(--gutter) 72px; max-width: 900px; width: 100%; justify-self: end; }
+
+.top { display: flex; align-items: center; justify-content: space-between; }
+.top a:last-child { font-weight: 600; }
+.mark {
+  padding: 7px 8px 6px;
+  background: var(--cobalt); color: var(--porcelain);
+  font: 900 1.05rem/1 var(--display); font-stretch: 150%; letter-spacing: -.02em; text-decoration: none;
+}
+
+/* main.js stretches both lines until they touch the edge of the column. These numbers are for the moment before. */
+.title { margin: clamp(28px, 5vh, 56px) 0 0; font: 900 clamp(3rem, 8.4vw, 7.6rem)/.86 var(--display); letter-spacing: -.025em; white-space: nowrap; }
+.title span { display: block; width: max-content; }
+.title span:first-child { font-stretch: 88%; }
+.title span:last-child { font-stretch: 132%; }
+
+.lead { margin-top: 24px; max-width: 54ch; font-size: clamp(1.1rem, 1.35vw, 1.25rem); line-height: 1.5; }
+
+.form { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em auto; gap: 10px; align-items: end; margin-top: 32px; }
+.field > span:first-child { display: block; margin-bottom: 6px; font-weight: 600; font-size: .95rem; }
+.box { display: flex; align-items: center; height: 54px; background: var(--glaze); border: 1.5px solid var(--cobalt); }
+.box:focus-within { outline: 2px solid var(--turquoise); outline-offset: 2px; }
+.box i { padding-left: 14px; font-style: normal; color: var(--cobalt-soft); }
+.box input { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 4px; border: 0; background: none; color: inherit; font-size: 1rem; outline: 0; }
+
+.button {
+  min-height: 54px; padding: 0 24px;
+  border: 1.5px solid var(--cobalt); background: var(--cobalt); color: var(--porcelain);
+  font: 600 1.05rem/1 var(--body); cursor: pointer;
+}
+.button:hover:not(:disabled) { background: #142060; }
+.button:disabled { background: none; border-color: var(--slip); color: var(--cobalt-soft); cursor: default; }
+
+.tries { margin-top: 12px; font-size: .98rem; }
+.plain { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; cursor: pointer; }
+.plain:hover { text-decoration-thickness: 2px; }
+
+/* ---------- the answer ---------- */
+
+.result { min-height: 380px; margin-top: 36px; padding-top: 22px; border-top: 2px solid var(--cobalt); }
+.verdict { margin: 0; font: 800 clamp(1.5rem, 2.5vw, 2.1rem)/1.12 var(--display); font-stretch: 112%; letter-spacing: -.01em; text-wrap: balance; }
+.shown { margin: 16px 0 0; overflow-wrap: anywhere; font-size: 1rem; line-height: 2; }
+.shown mark { background: none; color: inherit; text-decoration: underline wavy var(--saffron) 2px; text-underline-offset: 6px; text-decoration-skip-ink: none; }
+.attack { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-top: 14px; }
+.attack code { padding: 3px 8px; background: var(--saffron); color: #16205c; font-size: .92rem; overflow-wrap: anywhere; }
+
+.times { margin: 26px 0 0; padding: 0; list-style: none; }
+.times li { display: grid; grid-template-columns: 9.2em minmax(0, 1fr); align-items: center; min-height: 30px; font-variant-numeric: tabular-nums; }
+.times .track { position: relative; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.times .bar { flex: none; width: 0; height: 14px; background: var(--cobalt); }
+.times .stuck .bar { background: var(--saffron); }
+.times .guess { color: var(--cobalt-soft); }
+.note { margin-top: 10px; color: var(--cobalt-soft); font-size: .95rem; }
+.advice { margin-top: 24px; max-width: 60ch; }
+
+/* ---------- the wall ---------- */
+
+.wall { position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #DDE3EA; }
+.wall canvas { flex: 1; display: block; width: 100%; min-height: 0; }
+/* Always room for three lines. If the text changed the height, the wall would move. */
+.caption { display: flex; align-items: center; gap: 24px; min-height: 116px; padding: 20px 24px; background: var(--porcelain); }
+.caption p { flex: 1; line-height: 1.45; text-wrap: pretty; }
+.caption .button { flex: none; }
+
+/* ---------- the rest ---------- */
+
+.more {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 72px) clamp(32px, 6vw, 96px);
+  max-width: 1240px; margin: 0 auto; padding: clamp(56px, 8vw, 104px) var(--gutter);
+}
+.more h2 { margin: 0 0 12px; font: 800 1.6rem/1.1 var(--display); font-stretch: 120%; letter-spacing: -.01em; }
+.more section > p { max-width: 62ch; }
+.more section > p + p { margin-top: 12px; }
+.more p code { font-size: .86em; background: var(--glaze); padding: 1px 5px; overflow-wrap: anywhere; }
+pre { margin: 16px 0 0; padding: 16px 18px; overflow-x: auto; background: var(--cobalt); color: var(--porcelain); font-size: .82rem; line-height: 1.75; }
+pre.output { background: var(--glaze); color: var(--cobalt); border: 1px solid var(--slip); margin-top: 8px; }
+
+.foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px;
+  max-width: 1240px; margin: 0 auto; padding: 22px var(--gutter) 40px;
+}
+
+@media (max-width: 960px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .tool { justify-self: stretch; max-width: none; padding-bottom: 40px; }
+  .title { font-size: clamp(3rem, 15.5vw, 8rem); }
+  .wall { position: static; height: auto; }
+  .wall canvas { flex: none; height: clamp(230px, 46vw, 340px); }
+  .caption { padding-inline: var(--gutter); }
+  .more { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .form { grid-template-columns: minmax(0, 1fr) 6.2em; }
+  .form .button { grid-column: 1 / -1; }
+  .times li { grid-template-columns: 6.6em minmax(0, 1fr); }
+  .times .word { display: none; }
+  .caption { flex-direction: column; align-items: stretch; }
+  .caption p { min-height: 5.8em; flex: none; }
+}

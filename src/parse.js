@@ -134,7 +134,7 @@ export function parse(source, flags = '') {
       [ignoreCase, multiline, dotAll] = saved;
       return node;
     }
-    if (source[at] === '?') throw new Unsupported(`group (${source.slice(at, at + 3)}`);
+    if (source[at] === '?') throw new Unsupported(`I don't know groups that begin with (${source.slice(at, at + 2)}`);
     const index = ++groups;
     const node = close(alternatives());
     return { type: 'group', node, index, from, to: at };
@@ -172,7 +172,7 @@ export function parse(source, flags = '') {
       if (m) {
         at += m[0].length;
         // With the v flag a property can stand for whole emoji sequences. Those are texts, not characters.
-        if (sets && !valid('\\p' + m[0].slice(1))) throw new Unsupported(m[0]);
+        if (sets && !valid('\\p' + m[0].slice(1))) throw new Unsupported(`\\${m[0]} stands for more than one character`);
         const set = property('\\p' + m[0].slice(1));
         return m[0][0] === 'P' ? negate(set) : set;
       }
@@ -207,7 +207,7 @@ export function parse(source, flags = '') {
     const parts = [];
     while (!eat(']')) {
       if (!more()) throw new Unsupported('unclosed class');
-      if (sets && source.startsWith('\\q', at)) throw new Unsupported('\\q{} in a class');
+      if (sets && source.startsWith('\\q', at)) throw new Unsupported('\\q{} stands for more than one character');
       // With the v flag a class can be [a--b] (a without b) or [a&&b] (only what both have).
       if (sets && eat('--')) parts.push(intersect(parts.pop() ?? [], negate(classPart())));
       else if (sets && eat('&&')) parts.push(intersect(parts.pop() ?? [], classPart()));

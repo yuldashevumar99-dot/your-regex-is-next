@@ -1,0 +1,313 @@
+GHSA-8hjf-fpv2-qp3w	CVE-2026-162110	html-minifier	<= 5.6.0	5.6.1	high	2026-12-30
+GHSA-8hjf-fpv2-qp3w	CVE-2026-162110	html-minifier-next	<= 9.1.4	-	high	2026-12-30
+GHSA-8hjf-fpv2-qp3w	CVE-2026-162110	html-minifier-terser	<= 8.0.0	-	high	2026-12-30
+GHSA-xmcr-vgrj-vxj8	CVE-2026-162117	ua-parser-js	>= 0.1.0, <= 0.7.41	0.7.42	medium	2026-12-29
+GHSA-xmcr-vgrj-vxj8	CVE-2026-162117	ua-parser-js	>= 1.0.0, <= 1.0.41	1.0.42	medium	2026-12-29
+GHSA-xmcr-vgrj-vxj8	CVE-2026-162117	ua-parser-js	>= 2.0.0, <= 2.0.10	2.0.11	medium	2026-12-29
+GHSA-xmcr-vgrj-vxj8	CVE-2026-162117	@ua-parser-js/pro-personal	>= 2.0.0, <= 2.0.10	2.0.11	medium	2026-12-29
+GHSA-xmcr-vgrj-vxj8	CVE-2026-162117	@ua-parser-js/pro-business	>= 2.0.0, <= 2.0.10	2.0.11	medium	2026-12-29
+GHSA-xmcr-vgrj-vxj8	CVE-2026-162117	@ua-parser-js/pro-enterprise	>= 2.0.0, <= 2.0.10	2.0.11	medium	2026-12-29
+GHSA-67xj-gfww-g738	CVE-2026-144684	postcss-selector-parser	>= 4.0.0-rc.0, < 6.1.6	6.1.6	medium	2026-12-22
+GHSA-67xj-gfww-g738	CVE-2026-144684	postcss-selector-parser	>= 7.0.0, < 7.1.8	7.1.8	medium	2026-12-22
+GHSA-7cfw-w2rf-f3jc	CVE-2026-141469	fast-xml-parser	<= 5.12.0	5.12.1	medium	2026-12-01
+GHSA-x8j4-g9rr-8j87	CVE-2026-139998	react-router	>= 6.0.0, < 7.18.3	7.18.3	high	2026-12-01
+GHSA-x8j4-g9rr-8j87	CVE-2026-139998	react-router	>= 8.0.0, < 8.3.1	8.3.1	high	2026-12-01
+GHSA-9wmg-23wv-h297	CVE-2026-140010	html-minifier-next	<= 9.1.1	9.1.2	high	2026-12-01
+GHSA-9wmg-23wv-h297	CVE-2026-140010	html-minifier	>= 3.1.1, < 5.0.1	5.0.1	high	2026-12-01
+GHSA-cjhf-76h2-4hwg	CVE-2026-114499	codebase-memory-mcp	< 0.10.0	0.10.0	medium	2026-12-01
+GHSA-7589-6fvf-x4pw	CVE-2026-121707	effect	<= 3.22.0	3.22.1	high	2026-11-19
+GHSA-r9jc-w898-3fv6	CVE-2026-128074	nuxt	>= 4.6.0, < 4.6.4	4.6.4	medium	2026-11-16
+GHSA-6cv4-p8m7-4r25	CVE-2026-125333	node-forge	>= 0.1.2, <= 1.4.2	1.4.3	medium	2026-11-10
+GHSA-4528-x5fx-h6hg	CVE-2026-118772	joi	>= 17.1.1, < 17.13.9	17.13.9	high	2026-10-30
+GHSA-4528-x5fx-h6hg	CVE-2026-118772	@hapi/joi	>= 16.0.0, <= 17.1.1	-	high	2026-10-30
+GHSA-4528-x5fx-h6hg	CVE-2026-118772	joi	>= 18.0.0, < 18.3.1	18.3.1	high	2026-10-30
+GHSA-8494-f6mr-cjpv	CVE-2026-119202	@hapi/content	<= 6.0.2	6.0.3	high	2026-10-30
+GHSA-8494-f6mr-cjpv	CVE-2026-119202	content	>= 3.0.6, <= 4.0.6	-	high	2026-10-30
+GHSA-7wch-p9px-956x	CVE-2026-118779	node-forge	<= 1.4.0	1.4.1	high	2026-10-30
+GHSA-x8rm-f576-gq67	CVE-2026-115887	graphql-scalars	>= 1.24.1, <= 2.0.0	2.0.1	high	2026-10-28
+GHSA-gg6h-894w-4m9c	CVE-2026-116795	re2js	>= 2.2.0, < 2.8.7	2.8.7	high	2026-10-28
+GHSA-x94g-w73q-hpcw	CVE-2026-116693	dd-trace	>= 2.0.0, < 5.131.1	5.131.1	high	2026-10-27
+GHSA-x94g-w73q-hpcw	CVE-2026-116693	dd-trace	>= 6.0.0, < 6.20.1	6.20.1	high	2026-10-27
+GHSA-4ffr-jq9g-5ffx	-	nodemailer	>= 3.0.0, <= 10.0.12	10.0.13	medium	2026-10-27
+GHSA-rxp7-6hxx-x8q5	CVE-2026-111997	ip-address	<= 10.7.3	10.7.4	medium	2026-10-22
+GHSA-524c-h47v-m3h8	CVE-2026-104150	@adonisjs/http-server	>= 9.0.0, < 9.1.1	9.1.1	medium	2026-10-15
+GHSA-524c-h47v-m3h8	CVE-2026-104150	@adonisjs/http-server	<= 8.2.1	8.2.2	medium	2026-10-15
+GHSA-9m4w-fmjw-fvjq	CVE-2026-105645	ghost	>= 5.37.0, < 6.67.0	6.67.0	medium	2026-10-07
+GHSA-fwh9-qg68-vxp4	CVE-2026-105646	ghost	>= 4.0.0, < 6.67.0	6.67.0	medium	2026-10-07
+GHSA-68jq-fhch-4xq4	CVE-2026-106104	quasar	<= 2.23.2	2.23.3	high	2026-10-07
+GHSA-2g7p-5934-q4w7	CVE-2026-105854	payload	>= 3.0.0, < 3.90.0	3.90.0	high	2026-10-06
+GHSA-2g7p-5934-q4w7	CVE-2026-105854	payload	>= 4.0.0-canary.0, < 4.0.0-canary.34	4.0.0-canary.34	high	2026-10-06
+GHSA-fp33-4hh4-xjj5	CVE-2026-105219	mammoth	>= 1.3.0, < 1.12.3	1.12.3	high	2026-10-04
+GHSA-gjj5-9665-rwrc	CVE-2026-104861	probe-image-size	<= 7.3.0	7.4.0	high	2026-10-02
+GHSA-c475-qrg2-pj4r	CVE-2026-102990	basic-ftp	<= 6.2.0	6.2.1	high	2026-10-01
+GHSA-c29m-xwm3-cm6r	CVE-2026-101903	axios	>= 1.16.1, < 1.20.0	1.20.0	high	2026-09-30
+GHSA-mghh-pgcx-3jjj	CVE-2026-101906	axios	>= 1.15.0, < 1.20.0	1.20.0	high	2026-09-30
+GHSA-v53p-9fqp-m79j	-	nodemailer	<= 10.0.5	10.0.6	high	2026-09-29
+GHSA-6h2x-m376-mqjq	CVE-2026-92599	joi	>= 17.2.0, < 17.13.7	17.13.7	high	2026-09-29
+GHSA-6h2x-m376-mqjq	CVE-2026-92599	joi	>= 18.0.0, < 18.2.6	18.2.6	high	2026-09-29
+GHSA-jx63-h26r-8cph	CVE-2026-58270	@sync-in/server	<= 2.3.0	2.4.0	medium	2026-09-22
+GHSA-jgm3-qmp2-c4p7	CVE-2026-63460	@vendure/core	<= 3.6.4	3.6.5	high	2026-09-17
+GHSA-j535-v25q-vx3q	CVE-2026-86081	n8n	< 1.123.76	1.123.76	high	2026-09-10
+GHSA-j535-v25q-vx3q	CVE-2026-86081	n8n	>= 2.38.0, < 2.38.2	2.38.2	high	2026-09-10
+GHSA-j535-v25q-vx3q	CVE-2026-86081	n8n	>= 2.0.0, < 2.37.7	2.37.7	high	2026-09-10
+GHSA-j95f-988m-3j2f	-	@tiptap/core	>= 3.7.0, < 3.30.5	3.30.5	high	2026-09-08
+GHSA-x4fp-j954-r2f4	CVE-2026-83619	@xmldom/xmldom	>= 0.7.0, <= 0.8.14	0.8.15	high	2026-09-08
+GHSA-2wm5-q62r-hmrv	CVE-2026-85062	colord	< 2.9.4	2.9.4	medium	2026-09-08
+GHSA-g53g-w8rj-fmg7	CVE-2026-83606	@xmldom/xmldom	>= 0.9.0-beta.9, <= 0.9.10	0.9.11	high	2026-09-08
+GHSA-29g2-3rmr-qm68	CVE-2026-66062	@sveltejs/kit	<= 2.70.1	2.70.2	medium	2026-08-07
+GHSA-8j4g-w8fx-2239	CVE-2026-69207	hono	< 4.12.34	4.12.34	medium	2026-08-03
+GHSA-x4hg-hfwf-p9mw	-	@asymmetric-effort/nogginlessdom	<= 0.0.21	0.0.22	medium	2026-07-02
+GHSA-86vw-mfpg-wwv9	CVE-2026-52746	jsonata	>= 2.0.0, < 2.2.0	2.2.0	high	2026-07-02
+GHSA-86vw-mfpg-wwv9	CVE-2026-52746	jsonata	< 1.8.9	1.8.9	high	2026-07-02
+GHSA-wp3c-266w-4qfq	CVE-2026-49293	js-toml	<= 1.1.1	1.1.2	high	2026-06-26
+GHSA-22p9-wv53-3rq4	CVE-2026-48801	linkify-it	<= 5.0.0	5.0.1	high	2026-06-26
+GHSA-9h5v-pfqq-x599	CVE-2026-48125	ua-parser-js	>= 2.0.1, < 2.0.10	2.0.10	medium	2026-06-15
+GHSA-48r7-hpm6-gfxm	CVE-2026-54268	@angular/common	>= 22.0.0-next.0, < 22.0.1	22.0.1	high	2026-06-15
+GHSA-48r7-hpm6-gfxm	CVE-2026-54268	@angular/common	>= 21.0.0-next.0, < 21.2.17	21.2.17	high	2026-06-15
+GHSA-48r7-hpm6-gfxm	CVE-2026-54268	@angular/common	>= 20.0.0-next.0, < 20.3.25	20.3.25	high	2026-06-15
+GHSA-48r7-hpm6-gfxm	CVE-2026-54268	@angular/common	<= 19.2.25	-	high	2026-06-15
+GHSA-hfxv-24rg-xrqf	CVE-2026-44496	axios	>= 1.0.0, < 1.16.0	1.16.0	high	2026-06-04
+GHSA-hfxv-24rg-xrqf	CVE-2026-44496	axios	<= 0.31.1	0.32.0	high	2026-06-04
+GHSA-95f6-rfpg-c3w8	CVE-2026-10291	@enderfga/claw-orchestrator	< 3.7.1	3.7.1	medium	2026-06-02
+GHSA-r7g9-xpmj-5fcq	CVE-2026-45617	liquidjs	< 10.26.0	10.26.0	high	2026-05-27
+GHSA-w4pp-8pjf-rmxw	CVE-2026-9496	pacote	>= 11.2.7, < 21.5.1	21.5.1	high	2026-05-26
+GHSA-38m6-82c8-4xfm	CVE-2026-47138	parse-server	>= 9.0.0, < 9.9.1-alpha.1	9.9.1-alpha.1	high	2026-05-23
+GHSA-38m6-82c8-4xfm	CVE-2026-47138	parse-server	< 8.6.77	8.6.77	high	2026-05-23
+GHSA-65x3-rw7q-gx94	CVE-2026-8159	multiparty	<= 4.2.3	4.3.0	high	2026-05-18
+GHSA-9rmh-mm8f-r9h6	CVE-2026-42567	svelte	>= 5.51.5, <= 5.55.6	5.55.7	medium	2026-05-14
+GHSA-7gcj-phff-2884	CVE-2026-39320	signalk-server	< 2.25.0	2.25.0	high	2026-04-21
+GHSA-cjw9-ghj4-fwxf	CVE-2026-35041	fast-jwt	>= 5.0.0, <= 6.2.0	6.2.1	medium	2026-04-09
+GHSA-5g3j-89fr-r2vp	-	skilleton	< 0.3.1	0.3.1	medium	2026-04-08
+GHSA-jg4p-7fhp-p32p	CVE-2026-35213	@hapi/content	<= 6.0.0	6.0.1	high	2026-04-04
+GHSA-27v5-c462-wpq7	CVE-2026-4923	path-to-regexp	>= 8.0.0, < 8.4.0	8.4.0	medium	2026-03-27
+GHSA-j3q9-mxjg-w52f	CVE-2026-4926	path-to-regexp	>= 8.0.0, < 8.4.0	8.4.0	high	2026-03-27
+GHSA-37ch-88jc-xwx2	CVE-2026-4867	path-to-regexp	< 0.1.13	0.1.13	high	2026-03-27
+GHSA-c2c7-rcm5-vvqj	CVE-2026-33671	picomatch	>= 4.0.0, < 4.0.4	4.0.4	high	2026-03-25
+GHSA-c2c7-rcm5-vvqj	CVE-2026-33671	picomatch	>= 3.0.0, < 3.0.2	3.0.2	high	2026-03-25
+GHSA-c2c7-rcm5-vvqj	CVE-2026-33671	picomatch	< 2.3.2	2.3.2	high	2026-03-25
+GHSA-f45g-68q3-5w8x	CVE-2026-30837	elysia	< 1.4.26	1.4.26	high	2026-03-10
+GHSA-mf3j-86qx-cq5j	CVE-2026-30925	parse-server	>= 9.0.0-alpha.1, < 9.5.0-alpha.14	9.5.0-alpha.14	high	2026-03-10
+GHSA-mf3j-86qx-cq5j	CVE-2026-30925	parse-server	< 8.6.11	8.6.11	high	2026-03-10
+GHSA-c6hr-w26q-c636	CVE-2026-22178	openclaw	< 2026.2.19	2026.2.19	medium	2026-03-02
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 10.0.0, < 10.2.3	10.2.3	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 9.0.0, < 9.0.7	9.0.7	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 8.0.0, < 8.0.6	8.0.6	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 7.0.0, < 7.4.8	7.4.8	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 6.0.0, < 6.2.2	6.2.2	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 5.0.0, < 5.1.8	5.1.8	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	>= 4.0.0, < 4.2.5	4.2.5	high	2026-02-26
+GHSA-23c5-xmqv-rm74	CVE-2026-27904	minimatch	< 3.1.4	3.1.4	high	2026-02-26
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 10.0.0, < 10.2.1	10.2.1	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 9.0.0, < 9.0.6	9.0.6	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 8.0.0, < 8.0.5	8.0.5	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 7.0.0, < 7.4.7	7.4.7	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 6.0.0, < 6.2.1	6.2.1	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 5.0.0, < 5.1.7	5.1.7	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	>= 4.0.0, < 4.2.4	4.2.4	high	2026-02-18
+GHSA-3ppc-4f35-3m26	CVE-2026-26996	minimatch	< 3.1.3	3.1.3	high	2026-02-18
+GHSA-38c4-r59v-3vqw	CVE-2026-2327	markdown-it	>= 13.0.0, < 14.1.1	14.1.1	medium	2026-02-12
+GHSA-2g4f-4pwh-qvx6	CVE-2025-69873	ajv	>= 7.0.0-alpha.0, < 8.18.0	8.18.0	medium	2026-02-11
+GHSA-2g4f-4pwh-qvx6	CVE-2025-69873	ajv	< 6.14.0	6.14.0	medium	2026-02-11
+GHSA-mp6q-xf9x-fwf7	CVE-2026-23897	apollo-server	>= 2.0.0, <= 3.13.0	-	high	2026-02-04
+GHSA-mp6q-xf9x-fwf7	CVE-2026-23897	@apollo/server	>= 4.2.0, < 4.13.0	4.13.0	high	2026-02-04
+GHSA-mp6q-xf9x-fwf7	CVE-2026-23897	@apollo/server	>= 5.0.0, < 5.4.0	5.4.0	high	2026-02-04
+GHSA-7h2j-956f-4vf2	CVE-2026-25547	@isaacs/brace-expansion	<= 5.0.0	5.0.1	high	2026-02-03
+GHSA-hx9m-jf43-8ffr	CVE-2026-23956	seroval	>= 0.2.0, <= 1.4.0	1.4.1	high	2026-01-21
+GHSA-73rr-hh4g-fpgx	CVE-2026-24001	diff	>= 6.0.0, < 8.0.3	8.0.3	low	2026-01-14
+GHSA-73rr-hh4g-fpgx	CVE-2026-24001	diff	>= 5.0.0, < 5.2.2	5.2.2	low	2026-01-14
+GHSA-73rr-hh4g-fpgx	CVE-2026-24001	diff	>= 4.0.0, < 4.0.4	4.0.4	low	2026-01-14
+GHSA-73rr-hh4g-fpgx	CVE-2026-24001	diff	< 3.5.1	3.5.1	low	2026-01-14
+GHSA-q5f6-qxm2-mcqm	CVE-2026-22809	tarteaucitronjs	< 1.29.0	1.29.0	medium	2026-01-13
+GHSA-8r9q-7v3j-jr4g	CVE-2026-0621	@modelcontextprotocol/sdk	>= 1.3.0, < 1.25.2	1.25.2	high	2026-01-05
+GHSA-rchf-xwx2-hm93	CVE-2025-68475	@fedify/fedify	< 1.6.13	1.6.13	high	2025-12-22
+GHSA-rchf-xwx2-hm93	CVE-2025-68475	@fedify/fedify	>= 1.7.0, < 1.7.14	1.7.14	high	2025-12-22
+GHSA-rchf-xwx2-hm93	CVE-2025-68475	@fedify/fedify	>= 1.8.0, < 1.8.15	1.8.15	high	2025-12-22
+GHSA-rchf-xwx2-hm93	CVE-2025-68475	@fedify/fedify	>= 1.9.0, < 1.9.2	1.9.2	high	2025-12-22
+GHSA-vqpr-j7v3-hqw9	CVE-2025-66020	valibot	>= 0.31.0, < 1.2.0	1.2.0	high	2025-11-26
+GHSA-455v-w7r9-3vv9	CVE-2025-58451	cattown	< 1.0.2	1.0.2	high	2025-09-09
+GHSA-xffm-g5w8-qvg7	-	@eslint/plugin-kit	< 0.3.4	0.3.4	low	2025-07-18
+GHSA-994j-5c83-r424	CVE-2025-45143	string-math	<= 1.2.2	-	low	2025-06-30
+GHSA-79vf-hf9f-j9q8	CVE-2025-5897	@vue/cli-plugin-pwa	<= 5.0.8	-	medium	2025-06-09
+GHSA-f5xg-cfpj-2mw6	CVE-2025-5896	taro-css-to-react-native	< 4.1.2	4.1.2	medium	2025-06-09
+GHSA-x5gf-qvw8-r2rm	CVE-2025-5891	pm2	< 7.0.0	7.0.0	low	2025-06-09
+GHSA-p9wx-2529-fp83	CVE-2018-25110	marked	< 0.3.17	0.3.17	medium	2025-05-23
+GHSA-hx7h-9vf7-5xhg	CVE-2025-26042	uptime-kuma	>= 1.15.0, <= 1.23.16	-	medium	2025-03-31
+GHSA-hx7h-9vf7-5xhg	CVE-2025-26042	uptime-kuma	>= 2.0.0-beta.0, < 2.0.0-beta.2	2.0.0-beta.2	medium	2025-03-31
+GHSA-3p6v-hrg8-8qj7	CVE-2025-2792	@mozilla/readability	< 0.6.0	0.6.0	low	2025-03-26
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/helpers	< 7.26.10	7.26.10	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/runtime	< 7.26.10	7.26.10	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/runtime-corejs2	< 7.26.10	7.26.10	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/runtime-corejs3	< 7.26.10	7.26.10	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/helpers	>= 8.0.0-alpha.0, < 8.0.0-alpha.16	8.0.0-alpha.17	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/runtime	>= 8.0.0-alpha.0, < 8.0.0-alpha.16	8.0.0-alpha.17	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/runtime-corejs2	>= 8.0.0-alpha.0, < 8.0.0-alpha.16	8.0.0-alpha.17	medium	2025-03-11
+GHSA-968p-4wvh-cqc8	CVE-2025-27789	@babel/runtime-corejs3	>= 8.0.0-alpha.0, < 8.0.0-alpha.16	8.0.0-alpha.17	medium	2025-03-11
+GHSA-rmvr-2pp2-xj38	CVE-2025-25290	@octokit/request	>= 9.0.0-beta.1, < 9.2.1	9.2.1	medium	2025-02-14
+GHSA-rmvr-2pp2-xj38	CVE-2025-25290	@octokit/request	>= 1.0.0, < 8.4.1	8.4.1	medium	2025-02-14
+GHSA-xx4v-prfh-6cgc	CVE-2025-25289	@octokit/request-error	>= 1.0.0, < 5.1.1	5.1.1	medium	2025-02-14
+GHSA-xx4v-prfh-6cgc	CVE-2025-25289	@octokit/request-error	>= 6.0.0, < 6.1.7	6.1.7	medium	2025-02-14
+GHSA-h5c3-5r3r-rr8q	CVE-2025-25288	@octokit/plugin-paginate-rest	>= 9.3.0-beta.1, < 11.4.1	11.4.1	medium	2025-02-14
+GHSA-h5c3-5r3r-rr8q	CVE-2025-25288	@octokit/plugin-paginate-rest	>= 1.0.0, < 9.2.2	9.2.2	medium	2025-02-14
+GHSA-x4c5-c7rf-jjgv	CVE-2025-25285	@octokit/endpoint	>= 9.0.5, < 9.0.6	9.0.6	medium	2025-02-14
+GHSA-x4c5-c7rf-jjgv	CVE-2025-25285	@octokit/endpoint	>= 10.0.0, < 10.1.3	10.1.3	medium	2025-02-14
+GHSA-hcrg-fc28-fcg5	CVE-2025-25283	parse-duration	< 2.1.3	2.1.3	high	2025-02-12
+GHSA-593f-38f6-jp5m	CVE-2025-25200	koa	>= 2.0.0, < 2.15.4	2.15.4	critical	2025-02-12
+GHSA-593f-38f6-jp5m	CVE-2025-25200	koa	>= 3.0.0-alpha.0, < 3.0.0-alpha.3	3.0.0-alpha.3	critical	2025-02-12
+GHSA-593f-38f6-jp5m	CVE-2025-25200	koa	>= 1.0.0, < 1.7.1	1.7.1	critical	2025-02-12
+GHSA-593f-38f6-jp5m	CVE-2025-25200	koa	< 0.21.2	0.21.2	critical	2025-02-12
+GHSA-6fx8-h7jm-663j	CVE-2024-36751	parse-uri	<= 1.0.9	-	medium	2025-01-16
+GHSA-6fx8-h7jm-663j	CVE-2024-36751	parseuri	< 2.0.0	-	medium	2025-01-16
+GHSA-rhx6-c78j-4q9w	CVE-2024-52798	path-to-regexp	< 0.1.12	0.1.12	high	2024-12-05
+GHSA-7q7g-4xm8-89cq	CVE-2024-21539	@eslint/plugin-kit	< 0.2.3	0.2.3	low	2024-11-15
+GHSA-3xgq-45jj-v275	CVE-2024-21538	cross-spawn	>= 7.0.0, < 7.0.5	7.0.5	high	2024-11-08
+GHSA-3xgq-45jj-v275	CVE-2024-21538	cross-spawn	< 6.0.6	6.0.6	high	2024-11-08
+GHSA-mgfv-m47x-4wqp	CVE-2020-26311	useragent	<= 2.3.0	-	medium	2024-10-26
+GHSA-3phv-83cj-p8p7	CVE-2020-26309	nope-validator	< 0.12.1	0.12.1	medium	2024-10-26
+GHSA-68qg-g787-3rp5	CVE-2020-26306	knwl.js	<= 1.0.2	-	medium	2024-10-26
+GHSA-p8pc-3f7w-jr5q	CVE-2020-26304	foundation-sites	<= 6.3.3	-	medium	2024-10-26
+GHSA-pmvv-57rg-5g86	CVE-2020-26305	commonregex	<= 0.3.1	-	medium	2024-10-26
+GHSA-rv73-9c8w-jp4c	CVE-2020-26308	validate.js	<= 0.13.1	-	medium	2024-10-26
+GHSA-w455-mfq9-hf74	CVE-2020-26303	insane	<= 2.6.2	-	medium	2024-10-26
+GHSA-5j4c-8p2g-v4jx	CVE-2024-9506	vue	>= 2.0.0-alpha.1, < 3.0.0-alpha.0	3.0.0-alpha.0	low	2024-10-15
+GHSA-rrr8-f88r-h8q6	CVE-2024-45813	find-my-way	>= 9.0.0, < 9.0.1	9.0.1	high	2024-09-18
+GHSA-rrr8-f88r-h8q6	CVE-2024-45813	find-my-way	>= 5.5.0, < 8.2.2	8.2.2	high	2024-09-18
+GHSA-mmhx-hmjr-r674	CVE-2024-45801	dompurify	< 2.5.4	2.5.4	high	2024-09-16
+GHSA-mmhx-hmjr-r674	CVE-2024-45801	dompurify	>= 3.0.0, < 3.1.3	3.1.3	high	2024-09-16
+GHSA-9wv6-86v2-598j	CVE-2024-45296	path-to-regexp	< 0.1.10	0.1.10	high	2024-09-09
+GHSA-9wv6-86v2-598j	CVE-2024-45296	path-to-regexp	>= 0.2.0, < 1.9.0	1.9.0	high	2024-09-09
+GHSA-9wv6-86v2-598j	CVE-2024-45296	path-to-regexp	>= 2.0.0, < 3.3.0	3.3.0	high	2024-09-09
+GHSA-9wv6-86v2-598j	CVE-2024-45296	path-to-regexp	>= 7.0.0, < 8.0.0	8.0.0	high	2024-09-09
+GHSA-9wv6-86v2-598j	CVE-2024-45296	path-to-regexp	>= 4.0.0, < 6.3.0	6.3.0	high	2024-09-09
+GHSA-rw72-v6c7-hf9r	CVE-2020-36830	urlregex	< 0.5.1	0.5.1	medium	2024-09-02
+GHSA-mpg4-rc92-vx8v	CVE-2024-41818	fast-xml-parser	>= 4.3.5, < 4.4.1	4.4.1	high	2024-07-29
+GHSA-8h55-q5qq-p685	CVE-2024-41655	tf2-item-format	>= 4.2.6, <= 5.9.13	5.9.14	high	2024-07-23
+GHSA-952p-6rrq-rcjv	CVE-2024-4067	micromatch	< 4.0.8	4.0.8	medium	2024-05-14
+GHSA-5pgg-2g8v-p4x9	CVE-2024-22363	xlsx	< 0.20.2	-	high	2024-04-05
+GHSA-cqfh-c4c5-c2hg	CVE-2024-25354	domain-suffix	<= 1.0.8	-	high	2024-03-28
+GHSA-4gmj-3p3h-gm8h	CVE-2024-27088	es5-ext	>= 0.10.0, < 0.10.63	0.10.63	low	2024-02-26
+GHSA-m3f4-957x-m785	CVE-2021-4437	@lambda-middleware/json-deserializer	< 1.1.0	1.1.0	low	2024-02-12
+GHSA-4w4v-5hc9-xrr2	CVE-2024-21490	angular	>= 1.3.0, <= 1.8.3	-	high	2024-02-10
+GHSA-9h6g-pr28-7cqp	-	nodemailer	<= 6.9.8	6.9.9	medium	2024-01-31
+GHSA-x3v3-8xg8-8v72	CVE-2023-50249	@sentry/astro	>= 7.78.0, < 7.87.0	7.87.0	high	2023-12-18
+GHSA-prr3-c3m5-p7q2	CVE-2023-48631	@adobe/css-tools	< 4.3.2	4.3.2	medium	2023-11-30
+GHSA-9242-6p36-6256	CVE-2023-39619	node-email-check	<= 1.0.4	-	high	2023-10-25
+GHSA-mvrp-3cvx-c325	-	express-zod-api	< 10.0.0-beta1	10.0.0-beta1	high	2023-10-04
+GHSA-m95q-7qp3-xv42	CVE-2023-4316	zod	<= 3.22.2	3.22.3	medium	2023-09-28
+GHSA-4q6p-r6v2-jvc5	CVE-2023-43646	get-func-name	< 2.0.1	2.0.1	high	2023-09-27
+GHSA-hpx4-r86g-5jrg	CVE-2023-26364	@adobe/css-tools	< 4.3.1	4.3.1	medium	2023-08-29
+GHSA-v638-q856-grg8	CVE-2023-39663	mathjax	<= 2.7.9	-	high	2023-08-29
+GHSA-pvrw-g6fx-mcx2	CVE-2020-26302	is_js	<= 0.9.0	-	high	2023-07-06
+GHSA-j8xg-fqg3-53r7	CVE-2023-26115	word-wrap	< 1.2.4	1.2.4	medium	2023-06-22
+GHSA-c2qf-rxjj-qqgw	CVE-2022-25883	semver	>= 7.0.0, < 7.5.2	7.5.2	high	2023-06-21
+GHSA-c2qf-rxjj-qqgw	CVE-2022-25883	semver	>= 6.0.0, < 6.3.1	6.3.1	high	2023-06-21
+GHSA-c2qf-rxjj-qqgw	CVE-2022-25883	semver	>= 2.0.0-alpha, < 5.7.2	5.7.2	high	2023-06-21
+GHSA-6w63-h3fj-q4vw	CVE-2023-34104	fast-xml-parser	>= 4.1.3, < 4.2.4	4.2.4	high	2023-06-06
+GHSA-2vrf-hf26-jrp5	CVE-2023-26116	angular	<= 1.8.3	-	medium	2023-03-30
+GHSA-2qqx-w9hr-q5gx	CVE-2023-26117	angular	<= 1.8.3	-	medium	2023-03-30
+GHSA-qwqh-hm9m-p5hr	CVE-2023-26118	angular	<= 1.8.3	-	medium	2023-03-30
+GHSA-r6ch-mqf9-qc9w	CVE-2023-24807	undici	< 5.19.1	5.19.1	high	2023-02-16
+GHSA-j533-2g8v-pmpg	CVE-2019-25102	simple-markdown	< 0.6.1	0.6.1	high	2023-02-12
+GHSA-gpvj-gp8c-c7p2	CVE-2019-25103	simple-markdown	< 0.5.2	0.5.2	high	2023-02-12
+GHSA-c2jc-4fpr-4vhg	CVE-2023-25166	@sideway/formula	< 3.0.1	3.0.1	medium	2023-02-08
+GHSA-p9w8-2mpq-49h9	CVE-2018-25079	is-url	< 1.2.3	1.2.3	high	2023-02-04
+GHSA-wqxw-8h5g-hq56	CVE-2023-23925	switcher-client	< 3.1.4	3.1.4	high	2023-02-02
+GHSA-rc47-6667-2j5j	CVE-2022-25881	http-cache-semantics	< 4.1.1	4.1.1	high	2023-01-31
+GHSA-fhg7-m89q-25r3	CVE-2022-25927	ua-parser-js	>= 0.8.0, < 1.0.33	1.0.33	high	2023-01-24
+GHSA-fhg7-m89q-25r3	CVE-2022-25927	ua-parser-js	>= 0.7.30, < 0.7.33	0.7.33	high	2023-01-24
+GHSA-h452-7996-h45h	CVE-2022-25901	cookiejar	< 2.1.4	2.1.4	medium	2023-01-18
+GHSA-qjm7-55vv-3c5f	CVE-2018-25077	mel-spintax	< 1.0.3	1.0.3	medium	2023-01-18
+GHSA-qv66-f876-vjvr	CVE-2018-25074	skeemas	< 1.2.5	1.2.5	high	2023-01-11
+GHSA-3xq5-wjfh-ppjc	CVE-2023-22467	luxon	>= 2.0.0, < 2.5.2	2.5.2	high	2023-01-09
+GHSA-3xq5-wjfh-ppjc	CVE-2023-22467	luxon	>= 3.0.0, < 3.2.1	3.2.1	high	2023-01-09
+GHSA-3xq5-wjfh-ppjc	CVE-2023-22467	luxon	>= 1.0.0, < 1.28.1	1.28.1	high	2023-01-09
+GHSA-9vvw-cc9w-f27h	CVE-2017-20165	debug	< 2.6.9	2.6.9	high	2023-01-09
+GHSA-9vvw-cc9w-f27h	CVE-2017-20165	debug	>= 3.0.0, < 3.1.0	3.1.0	high	2023-01-09
+GHSA-wxgh-8gmr-3qh3	CVE-2021-4306	terminal-kit	< 2.1.8	2.1.8	high	2023-01-07
+GHSA-w9mr-4mfr-499f	CVE-2017-20162	ms	< 2.0.0	2.0.0	medium	2023-01-05
+GHSA-6g33-8w2q-4hxv	CVE-2021-4305	robots-txt-guard	< 1.0.2	1.0.2	high	2023-01-05
+GHSA-v63q-hgqc-qvpg	CVE-2021-32821	mootools	<= 1.5.2	-	high	2023-01-03
+GHSA-pfrm-4rjw-g9q5	CVE-2021-4299	string-kit	< 0.12.8	0.12.8	high	2023-01-02
+GHSA-7599-fqgm-v84p	CVE-2018-25061	rgb2hex	< 0.1.6	0.1.6	high	2022-12-31
+GHSA-p27h-4cpf-fw48	CVE-2018-25049	email-existence	<= 0.1.6	-	high	2022-12-27
+GHSA-j5p7-jf4q-742q	CVE-2015-10005	markdown-it	< 3.0.0	3.0.0	high	2022-12-27
+GHSA-pfq8-rq6v-vf5m	CVE-2022-37620	html-minifier	<= 4.0.0	-	high	2022-10-31
+GHSA-cr84-xvw4-qx3c	CVE-2022-25918	shescape	>= 1.5.10, < 1.6.1	1.6.1	high	2022-10-25
+GHSA-f8q6-p94x-37v3	CVE-2022-3517	minimatch	< 3.0.5	3.0.5	high	2022-10-18
+GHSA-3rfm-jhwj-7488	CVE-2022-37603	loader-utils	>= 1.0.0, < 1.4.2	1.4.2	high	2022-10-14
+GHSA-3rfm-jhwj-7488	CVE-2022-37603	loader-utils	>= 2.0.0, < 2.0.4	2.0.4	high	2022-10-14
+GHSA-3rfm-jhwj-7488	CVE-2022-37603	loader-utils	>= 3.0.0, < 3.2.1	3.2.1	high	2022-10-14
+GHSA-hhq3-ff78-jv3g	CVE-2022-37599	loader-utils	>= 1.0.0, < 1.4.2	1.4.2	high	2022-10-12
+GHSA-hhq3-ff78-jv3g	CVE-2022-37599	loader-utils	>= 2.0.0, < 2.0.4	2.0.4	high	2022-10-12
+GHSA-hhq3-ff78-jv3g	CVE-2022-37599	loader-utils	>= 3.0.0, < 3.2.1	3.2.1	high	2022-10-12
+GHSA-xrx9-gj26-5wx9	CVE-2022-35923	v8n	< 1.5.1	1.5.1	high	2022-10-07
+GHSA-p28h-cc7q-c4fg	CVE-2022-21222	css-what	< 2.1.3	2.1.3	high	2022-10-01
+GHSA-2j79-8pqc-r7x6	CVE-2022-24373	react-native-reanimated	< 2.10.0	2.10.0	high	2022-10-01
+GHSA-36jr-mh4h-2g58	-	d3-color	>= 1.0.2, < 3.1.0	3.1.0	high	2022-09-29
+GHSA-rgqx-226f-2xp4	CVE-2022-37259	steal	<= 2.3.0	-	high	2022-09-21
+GHSA-28v4-jf82-jvj8	CVE-2022-37262	steal	<= 2.3.0	-	high	2022-09-16
+GHSA-7f3x-2wcx-hww8	CVE-2022-37260	steal	<= 2.3.0	-	high	2022-09-16
+GHSA-vqc4-v8hc-h2jg	CVE-2022-36034	nitrado.js	< 0.2.5	0.2.5	high	2022-08-31
+GHSA-cgfm-xwp7-2cvr	CVE-2022-25887	sanitize-html	< 2.7.1	2.7.1	high	2022-08-31
+GHSA-chw2-6c7r-37p7	CVE-2021-43309	uri-template-lite	< 22.9.0	22.9.0	medium	2022-08-25
+GHSA-vp56-6g26-6827	CVE-2022-2596	node-fetch	>= 3.0.0, < 3.2.10	3.2.10	medium	2022-08-02
+GHSA-cj88-88mr-972w	CVE-2021-35065	glob-parent	= 6.0.0	6.0.1	high	2022-07-18
+GHSA-4wf5-vphf-c2xc	CVE-2022-25858	terser	< 4.8.1	4.8.1	high	2022-07-16
+GHSA-4wf5-vphf-c2xc	CVE-2022-25858	terser	>= 5.0.0, < 5.14.2	5.14.2	high	2022-07-16
+GHSA-wc69-rhjr-hc9g	CVE-2022-31129	moment	>= 2.18.0, < 2.29.4	2.29.4	high	2022-07-06
+GHSA-ffmh-x56j-9rc3	CVE-2022-31147	jquery-validation	< 1.19.5	1.19.5	high	2022-07-05
+GHSA-7mwh-4pqv-wmr8	CVE-2022-25758	scss-tokenizer	<= 0.4.2	0.4.3	high	2022-07-02
+GHSA-jvxx-v45p-v5vf	CVE-2022-31110	rsshub	<= 1.0.0	-	medium	2022-06-23
+GHSA-fp36-299x-pwmw	CVE-2022-1929	devcert	< 1.2.1	1.2.1	high	2022-06-03
+GHSA-mmh6-m7v9-5956	CVE-2021-43308	markdown-link-extractor	< 3.0.2	3.0.2	low	2022-06-03
+GHSA-mmh6-m7v9-5956	CVE-2021-43308	markdown-link-extractor	>= 4.0.0, < 4.0.1	4.0.1	low	2022-06-03
+GHSA-4x5v-gmq8-25ch	CVE-2021-43307	semver-regex	< 3.1.4	3.1.4	low	2022-06-03
+GHSA-4x5v-gmq8-25ch	CVE-2021-43307	semver-regex	>= 4.0.0, < 4.0.3	4.0.3	low	2022-06-03
+GHSA-j9m2-h2pv-wvph	CVE-2021-43306	jquery-validation	< 1.19.4	1.19.4	low	2022-06-03
+GHSA-jv4c-7jqq-m34x	CVE-2021-26271	ckeditor4-dev	< 4.16	4.16	medium	2022-05-24
+GHSA-44pw-h2cw-w3vq	CVE-2022-29167	hawk	< 9.0.1	9.0.1	high	2022-05-23
+GHSA-m2h2-264f-f486	CVE-2022-25844	angular	>= 1.7.0	-	medium	2022-05-03
+GHSA-5v2h-r2cx-5xgj	CVE-2022-21681	marked	< 4.0.10	4.0.10	high	2022-01-14
+GHSA-rrrm-qjm4-v8hf	CVE-2022-21680	marked	< 4.0.10	4.0.10	high	2022-01-14
+GHSA-6vfc-qv3f-vr6c	CVE-2022-21670	markdown-it	< 12.3.2	12.3.2	medium	2022-01-12
+GHSA-29mw-wpgm-hmr9	CVE-2020-28500	lodash	>= 4.0.0, < 4.17.21	4.17.21	medium	2022-01-06
+GHSA-29mw-wpgm-hmr9	CVE-2020-28500	lodash-es	>= 4.0.0, < 4.17.21	4.17.21	medium	2022-01-06
+GHSA-29mw-wpgm-hmr9	CVE-2020-28500	lodash.trimend	>= 4.0.0, <= 4.5.1	-	medium	2022-01-06
+GHSA-29mw-wpgm-hmr9	CVE-2020-28500	lodash.trim	>= 4.0.0, <= 4.5.1	-	medium	2022-01-06
+GHSA-55xv-f85c-248q	CVE-2021-43838	jsx-slack	< 4.5.1	4.5.1	low	2021-12-17
+GHSA-xx4c-jj58-r7x6	-	validator	>= 11.1.0, < 13.7.0	13.7.0	medium	2021-11-19
+GHSA-qgmg-gppg-76g5	CVE-2021-3765	validator	< 13.7.0	13.7.0	medium	2021-11-03
+GHSA-mx3x-ghqm-r43h	CVE-2020-28280	predefine	< 0.1.3	0.1.3	critical	2021-10-12
+GHSA-hf66-r44g-p7j9	CVE-2021-23446	handsontable	< 10.0.0	10.0.0	high	2021-09-30
+GHSA-hhfg-6hfc-rvxm	CVE-2021-3822	jsoneditor	< 9.5.6	9.5.6	medium	2021-09-29
+GHSA-x55w-vjjp-222r	CVE-2021-3820	i	< 0.3.7	0.3.7	high	2021-09-29
+GHSA-m489-xr35-fjxr	-	millisecond	< 0.1.2	0.1.2	medium	2021-09-22
+GHSA-rp65-9cf3-cjxr	CVE-2021-3803	nth-check	< 2.0.1	2.0.1	high	2021-09-20
+GHSA-44c6-4v22-4mhx	CVE-2021-3795	semver-regex	< 3.1.3	3.1.3	high	2021-09-20
+GHSA-44c6-4v22-4mhx	CVE-2021-3795	semver-regex	= 4.0.0	4.0.1	high	2021-09-20
+GHSA-vvf2-ppj9-pp49	CVE-2021-3794	@vuelidate/validators	<= 2.0.0-alpha.21	2.0.0-alpha.22	high	2021-09-20
+GHSA-93q8-gq69-wqmw	CVE-2021-3807	ansi-regex	>= 6.0.0, < 6.0.1	6.0.1	high	2021-09-20
+GHSA-93q8-gq69-wqmw	CVE-2021-3807	ansi-regex	>= 5.0.0, < 5.0.1	5.0.1	high	2021-09-20
+GHSA-93q8-gq69-wqmw	CVE-2021-3807	ansi-regex	>= 4.0.0, < 4.1.1	4.1.1	high	2021-09-20
+GHSA-93q8-gq69-wqmw	CVE-2021-3807	ansi-regex	>= 3.0.0, < 3.0.1	3.0.1	high	2021-09-20
+GHSA-49x3-8228-3w3m	CVE-2021-3810	code-server	< 3.12.0	3.12.0	high	2021-09-20
+GHSA-468q-v4jj-485h	CVE-2021-3804	@tarojs/helper	< 3.3.9	3.3.9	high	2021-09-20
+GHSA-cph5-m8f7-6c5x	CVE-2021-3749	axios	< 0.21.2	0.21.2	high	2021-09-01
+GHSA-w8qv-6jwh-64r5	CVE-2021-23364	browserslist	>= 4.0.0, < 4.16.5	4.16.5	medium	2021-05-24
+GHSA-p4pj-mg4r-x6v4	CVE-2021-21317	uap-core	< 0.11.0	0.11.0	high	2021-02-02
+GHSA-ch52-vgq2-943f	-	marked	>= 0.4.0, < 0.7.0	0.7.0	low	2020-09-03
+GHSA-cmcx-xhr8-3w9p	CVE-2020-5243	uap-core	< 0.7.3	0.7.3	medium	2020-02-20
+GHSA-q22g-8fr4-qpj4	CVE-2019-12041	remarkable	< 1.7.2	1.7.2	high	2019-06-06
+GHSA-wxhq-pm8v-cw75	-	clean-css	< 4.1.11	4.1.11	low	2019-06-05
+GHSA-xmc8-cjfr-phx3	CVE-2018-20801	highcharts	< 6.1.0	6.1.0	high	2019-03-18
+GHSA-qhv9-728r-6jqg	CVE-2016-1000232	tough-cookie	< 2.3.0	2.3.0	medium	2018-10-10
+GHSA-762f-c2wg-m8c8	CVE-2018-3738	protobufjs	>= 6.0.0, < 6.8.6	6.8.6	medium	2018-10-09
+GHSA-762f-c2wg-m8c8	CVE-2018-3738	protobufjs	< 5.0.3	5.0.3	medium	2018-10-09
+GHSA-jcpv-g9rr-qxrc	CVE-2016-2515	hawk	< 3.1.3	3.1.3	high	2018-07-31
+GHSA-jcpv-g9rr-qxrc	CVE-2016-2515	hawk	>= 4.0.0, < 4.1.1	4.1.1	high	2018-07-31
+GHSA-333w-rxj3-f55r	CVE-2017-16021	uri-js	< 3.0.0	3.0.0	medium	2018-07-24
+GHSA-832h-xg76-4gv6	CVE-2017-18077	brace-expansion	< 1.1.7	1.1.7	high	2018-01-29
+GHSA-3fx5-fwvr-xrjg	CVE-2015-8315	ms	< 0.7.1	0.7.1	high	2017-10-24
+GHSA-hjcp-j389-59ff	CVE-2015-8854	marked	< 0.3.4	0.3.4	high	2017-10-24
+GHSA-x6fg-f45m-jf5q	CVE-2015-8855	semver	>= 1.0.4, < 4.3.2	4.3.2	high	2017-10-24
+GHSA-c9f4-xj24-8jqx	CVE-2015-8858	uglify-js	< 2.6.0	2.6.0	high	2017-10-24
+GHSA-f522-ffg8-j8r6	CVE-2016-2537	is-my-json-valid	< 2.12.4	2.12.4	high	2017-10-24

@@ -1,0 +1,23 @@
+name: Your regex is next
+description: Finds the regex that can freeze your server, and shows you the text that does it
+author: Umar Yuldoshev
+branding:
+  icon: clock
+  color: blue
+inputs:
+  path:
+    description: Files and folders to read, with spaces between them
+    default: .
+  length:
+    description: The longest text a stranger can send you, in characters
+    default: '100000'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PATHS: ${{ inputs.path }}
+        LENGTH: ${{ inputs.length }}
+      run: |
+        read -ra paths <<< "$PATHS"
+        node "$GITHUB_ACTION_PATH/bin/cli.js" --github --length "$LENGTH" -- "${paths[@]}"

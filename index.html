@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Your regex is next</title>
+  <meta name="description" content="Paste a regex. If a stranger can freeze your server with it, you get the text that does it, timed in your own browser.">
+  <meta property="og:title" content="Your regex is next">
+  <meta property="og:description" content="Paste a regex. If a stranger can freeze your server with it, you get the text that does it.">
+  <meta property="og:image" content="https://yuldashevumar99-dot.github.io/your-regex-is-next/page/card.png">
+  <meta property="og:url" content="https://yuldashevumar99-dot.github.io/your-regex-is-next/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#EEF1F3">
+  <link rel="icon" href="page/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="page/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="page/style.css">
+  <script type="module" src="page/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#regex">Skip to the check</a>
+
+  <div class="stage">
+    <main class="tool">
+      <header class="top">
+        <a class="mark" href="https://yuldashevumar99-dot.github.io/" aria-label="Umar Yuldoshev, my website">UY</a>
+        <a href="https://github.com/yuldashevumar99-dot/your-regex-is-next">GitHub</a>
+      </header>
+
+      <h1 class="title"><span>Your regex</span> <span>is next</span></h1>
+      <p class="lead">Some regexes freeze a whole server when a stranger sends the right 30 characters. Paste yours. If it can freeze, you get the text that does it, timed in your own browser.</p>
+
+      <form id="form" class="form">
+        <label class="field field-regex"><span>Regex</span>
+          <span class="box"><i aria-hidden="true">/</i><input id="regex" name="regex" autocomplete="off" autocapitalize="off" spellcheck="false" value="^(\w+\s?)*$"></span></label>
+        <label class="field field-flags"><span>Flags</span>
+          <span class="box"><i aria-hidden="true">/</i><input id="flags" name="flags" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8"></span></label>
+        <button class="button" type="submit">Check it</button>
+      </form>
+      <p class="tries">Or try <a href="#%2F%5E%28%5Cw%2B%5Cs%3F%29%2A%24%2F">a name check</a>, <a href="#%2F%5E%28%5Ba-zA-Z0-9_%5C.%5C-%5D%29%2B%5C%40%28%28%5Ba-zA-Z0-9%5C-%5D%29%2B%5C.%29%2B%28%5Ba-zA-Z0-9%5D%7B2%2C4%7D%29%2B%24%2F">an email check</a>, <a href="#%2F%5E%5B%5Cs%5Cu200c%5D%2B%7C%5B%5Cs%5Cu200c%5D%2B%24%2Fg">the one that stopped Stack Overflow</a> or <a href="#%2F%5E%5Cw%2B%28%3F%3A%5Cs%5Cw%2B%29%2A%24%2F">a good one</a>.</p>
+
+      <section id="result" class="result" aria-live="polite" aria-busy="true">
+        <noscript><p>The check runs in your browser, so it needs JavaScript.</p></noscript>
+      </section>
+    </main>
+
+    <aside class="wall">
+      <canvas id="wall" role="img" aria-label="A wall of blue star tiles. Each star turns now and then. One star is orange."></canvas>
+      <div class="caption">
+        <p id="caption">Every star is a visitor. It turns when your server answers. The orange one is about to send your regex some text.</p>
+        <button id="send" class="button" type="button" disabled>Let it send</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="more">
+    <section>
+      <h2>Check a whole project</h2>
+      <p>It reads JavaScript and TypeScript, finds every regex, and fires the text at the ones that look bad. You only hear about those that really got stuck.</p>
+      <pre tabindex="0"><code>npx github:yuldashevumar99-dot/your-regex-is-next src</code></pre>
+      <pre tabindex="0" class="output"><code id="sample">src/validate.js:1:30
+  /^(\w+\s?)*$/
+    ^^^^^^^^^
+  28 characters freeze it for a second. 40: 1.1 hours.
+  Proof: 27 characters took 372 ms on this computer.
+  "a".repeat(27) + "-"</code></pre>
+    </section>
+
+    <section>
+      <h2>Check every pull request</h2>
+      <p>One more step in your workflow. The complaint shows up next to the line.</p>
+      <pre tabindex="0"><code>- uses: actions/checkout@v7
+- uses: yuldashevumar99-dot/your-regex-is-next@v1
+  with:
+    path: src</code></pre>
+    </section>
+
+    <section>
+      <h2>Why this happens</h2>
+      <p>JavaScript reads a regex by trying. When something doesn't fit, it goes back and tries another way. In <code>^(\w+\s?)*$</code>, the word <code>aaa</code> can be read as <code>aaa</code>, <code>aa</code> and <code>a</code>, <code>a</code> and <code>aa</code>, or three times <code>a</code>. One wrong character at the end, and it tries them all. Each letter doubles the number of ways.</p>
+      <p>Node.js does all of this on one thread. While it tries, nobody else gets an answer.</p>
+    </section>
+
+    <section>
+      <h2>How to fix one</h2>
+      <p><b>Leave only one way to read each character.</b> <code>^(\w+\s?)*$</code> becomes <code>^\w+(?:\s\w+)*$</code>. Same names, no waiting.</p>
+      <p><b>Or cut the text first.</b> That helps when the regex needs thousands of characters. It doesn't help when 30 are enough.</p>
+    </section>
+
+    <section>
+      <h2>How sure is it?</h2>
+      <p id="numbers"></p>
+    </section>
+
+    <section>
+      <h2>What it can't see</h2>
+      <p>Regexes that are built while the program runs, like <code>new RegExp(input)</code>. It counts them and tells you. If a stranger can type into one of those, you don't need this page, you need to remove it.</p>
+      <p>And “I found no way” is not a promise. It means this tool tried and failed.</p>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <p>Nothing you paste leaves this page. It isn't allowed to talk to any other server.</p>
+    <p>By <a href="https://yuldashevumar99-dot.github.io/">Umar Yuldoshev</a>. My first CVE was <a href="https://github.com/yuldashevumar99-dot/advisories/blob/main/pangolin-regex-freeze.md">a slow regex</a>.</p>
+  </footer>
+</body>
+</html>

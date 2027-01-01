@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { check } from '../src/check.js';
 import { confirm } from '../src/confirm.js';
@@ -146,7 +146,7 @@ function read(path, asked) {
   const { found, dynamic: more } = extract(readFileSync(path, 'utf8'));
   files++;
   dynamic += more;
-  const file = relative(process.cwd(), path) || path;
+  const file = (relative(process.cwd(), path) || path).split(sep).join('/');
   for (const { source, flags, line, column } of found) targets.push({ file, line, column, source, flags });
 }
 

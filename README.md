@@ -1,0 +1,81 @@
+<img src="page/wall.svg" width="100%" alt="A wall of star tiles that turn one by one. The orange one sends a text, and for two seconds nothing moves.">
+
+# Your regex is next
+
+It finds the regex that can freeze your server, and shows you the text that does it.
+
+**[Try it in your browser](https://yuldashevumar99-dot.github.io/your-regex-is-next/)**. Nothing you paste leaves the page.
+
+Every star up there is a visitor. A star turns when the server answers. The orange one types 28 characters into a name field that checks with `/^(\w+\s?)*$/`, and nobody gets an answer until that regex is done. On the page you can do this for real.
+
+## Check your code
+
+```
+npx github:yuldashevumar99-dot/your-regex-is-next src
+```
+
+```
+src/validate.js:1:30
+  /^(\w+\s?)*$/
+    ^^^^^^^^^
+  28 characters freeze it for a second. 40: 1.1 hours.
+  Proof: 27 characters took 372 ms on this computer.
+  "a".repeat(27) + "-"
+
+Read 4 regexes in 1 file. 1 can freeze.
+```
+
+It reads JavaScript and TypeScript and needs nothing but Node.js 20. For each regex that looks bad, it works out a text, fires it at your own Node.js and takes the time. A regex that doesn't get stuck isn't in the list.
+
+| Option | What it does |
+|:--|:--|
+| `--length 5000` | The longest text a stranger can send you. Default: 100,000 characters. What needs more than that isn't reported. |
+| `--json` | The same as JSON |
+| `--github` | The same as comments on a pull request |
+| `--no-proof` | Only count, don't fire. Faster, less exact. |
+
+It leaves with 1 if something can freeze, and with 0 if nothing can.
+
+## Check every pull request
+
+```yaml
+- uses: actions/checkout@v7
+- uses: yuldashevumar99-dot/your-regex-is-next@v1
+  with:
+    path: src
+```
+
+## How good is it?
+
+NUMBERS
+
+## How it works
+
+1. **Read the regex** and draw a map: which character can come after which, and in how many ways.
+2. **Look for trouble on the map.** Either one text can go round the same loop in two ways, and every round doubles the work. Or two loops can share the same text, and every place to split it has to be tried.
+3. **Work out the ending.** A loop only gets stuck if the match fails in the end. So it follows all ways at once until it finds the letters that kill every one of them.
+4. **Count.** It has its own small regex engine that counts steps instead of taking the time, so the answer is the same on every computer. A test compares it with the real engine on 40,000 random regexes and texts.
+5. **Fire.** Counting is a theory. The text goes to the real engine, with a stopwatch.
+
+## What it can't do
+
+- **Regexes built while the program runs**, like `new RegExp(input)`. It only counts them. If a stranger can type into one of those, you have a bigger problem than a slow regex.
+- **Promise anything.** "I found no way to freeze it" means it tried and failed.
+- **Other languages.** Python and Java have the same disease, but their engines aren't the same.
+
+## Use it from code
+
+```js
+import { check } from 'your-regex-is-next';
+
+check('^(a+)+$');
+// { verdict: 'exponential', length: 28, attack: { prefix: 'a', pump: 'a', suffix: '0' }, ... }
+```
+
+`verdict` is `exponential`, `polynomial`, `fine` or `unknown`. `length` is about how many characters freeze it for a second.
+
+## Credits
+
+Built with AI coding agents. The idea of proving a slow regex with a text that freezes it isn't mine, [recheck](https://github.com/makenowjust-labs/recheck) has done it for years. The fonts on the page are [Anybody](https://github.com/Etcetera-Type-Co/Anybody), [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Martian Mono](https://github.com/evilmartians/mono), all under the [Open Font License](page/fonts/OFL.txt).
+
+My first CVE was a slow regex. [Here's how that one worked](https://github.com/yuldashevumar99-dot/advisories/blob/main/pangolin-regex-freeze.md).
