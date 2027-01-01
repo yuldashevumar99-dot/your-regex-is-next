@@ -47,7 +47,7 @@ export function check(source, flags = '') {
   const letters = (/** @type {string} */ text) => (regex.unicode ? Array.from(text, (c) => c.codePointAt(0) ?? 0) : Array.from({ length: text.length }, (_, i) => text.charCodeAt(i)));
   // The graph knows lookarounds, backreferences and \b only roughly. With those, some guessing is needed.
   const { look, word, line } = features(regex.node);
-  const blocked = forbidden(regex.node);
+  const { ahead, behind, notBehind } = lookedFor(regex.node);
 
   // A suspect is only a theory. Give each one a quick try and keep those that really get slower.
   /** @type {{ attack: Attack, score: number, spans: [number, number][], loop: boolean }[]} */
@@ -60,11 +60,12 @@ export function check(source, flags = '') {
     const parts = corners([near[0], ...(word ? [WORD] : []), ...(line ? [NEWLINE] : []), ...[...near, ...pump].filter(many), ...near, ...graph.sets]);
     const alphabet = parts.map(pick);
     const last = pick(negate(union(...graph.sets.filter((s) => s.length && s[s.length - 1][1] !== MAX))));
-    attempt: for (const text of pumps(pump, parts, word)) for (const start of prefix ? [''] : new Set(['', text[text.length - 1], last < 0 ? '' : spell([last])])) {
+    const starts = prefix ? [''] : ['', last < 0 ? '' : spell([last]), ...notBehind];
+    attempt: for (const text of pumps(pump, parts, look || word || line, behind)) for (const start of new Set(prefix ? starts : [...starts, text[text.length - 1]])) {
       const endings = [
         ...findEndings(graph, home, letters(text + text), alphabet).map(spell),
         ...findEndings(graph, null, letters(start + prefix + text + text + text), alphabet).map(spell),
-        ...blocked,
+        ...ahead,
         ...(look || word ? ['', ...alphabet.map((c) => spell([c])), ...alphabet.map((c) => spell([alphabet[alphabet.length - 1], c]))] : []),
       ];
       for (const suffix of new Set(endings)) {
@@ -96,16 +97,16 @@ export function check(source, flags = '') {
 /**
  * The graph says which characters each step allows, and usually any of them will do. Not always:
  * in /.*[^>]/ only a row of > gets nowhere. So try characters from every corner of the regex.
- * @param {Set[]} steps @param {Set[]} parts @param {boolean} word
+ * @param {Set[]} steps @param {Set[]} parts @param {boolean} more @param {string[]} behind
  */
-function pumps(steps, parts, word) {
+function pumps(steps, parts, more, behind) {
   const spell = (/** @type {Set | null} */ part) => steps.map((step) => {
     const c = part ? pick(intersect(step, part)) : -1;
     return String.fromCodePoint(c < 0 ? pick(step) : c);
   }).join('');
   const texts = [...new Set([spell(null), ...parts.map(spell)])].slice(0, 12);
-  // \b only opens where a word begins or ends, so the text has to change all the time.
-  return word ? [...texts, ...texts.slice(1).map((t) => texts[0] + t), ...texts.slice(1).map((t) => t + texts[0])] : texts;
+  // \b only opens where a word begins or ends, ^ after a new line, and a lookbehind after its own text. One more character can do that.
+  return more ? [...texts, ...texts.slice(0, 4).flatMap((t) => parts.slice(0, 4).map((p) => t + String.fromCodePoint(pick(p)))), ...behind.flatMap((b) => [b + texts[0], b])] : texts;
 }
 
 /** Which parts of this regex depend on more than the next character? @param {import('./parse.js').Node} n @returns {{ look: boolean, word: boolean, line: boolean }} */
@@ -118,11 +119,20 @@ function features(n) {
   };
 }
 
-/** In a+(?!.*end) the match only fails if the text does end with "end". @param {import('./parse.js').Node} n @returns {string[]} */
-function forbidden(n) {
-  const here = n.type === 'look' && n.negative && !n.behind ? [shortestText(n.node)] : [];
-  const below = 'node' in n ? [n.node] : n.type === 'seq' ? n.items : n.type === 'alt' ? n.options : [];
-  return [...here, ...below.flatMap(forbidden)].filter((s, i, all) => s && all.indexOf(s) === i).slice(0, 6);
+/**
+ * Texts that the lookarounds of this regex look for. In a+(?!.*end) the match only fails if the text does end with "end".
+ * @param {import('./parse.js').Node} node @returns {{ ahead: string[], behind: string[], notBehind: string[] }}
+ */
+function lookedFor(node) {
+  const found = { ahead: new Set(), behind: new Set(), notBehind: new Set() };
+  (function walk(/** @type {import('./parse.js').Node} */ n) {
+    if (n.type === 'look') found[!n.behind ? 'ahead' : n.negative ? 'notBehind' : 'behind'].add(shortestText(n.node));
+    if ('node' in n) walk(n.node);
+    if (n.type === 'seq') n.items.forEach(walk);
+    if (n.type === 'alt') n.options.forEach(walk);
+  })(node);
+  const few = (/** @type {Iterable<string>} */ texts) => [...texts].filter(Boolean).slice(0, 6);
+  return { ahead: few(found.ahead), behind: few(found.behind), notBehind: few(found.notBehind) };
 }
 
 /** The shortest text this node accepts, more or less. @param {import('./parse.js').Node} n @returns {string} */

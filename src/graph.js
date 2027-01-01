@@ -12,7 +12,7 @@ export function buildGraph(regex, cap = 1500) {
   /** @type {Map<string, number>} */ const setIds = new Map();
   /** @type {({ set: number, next: number, span: [number, number], rounds: Set<number> } | { ways: number[], gate?: number, onlyFirst?: boolean, only?: import('./charset.js').Set, atEnd?: number })[]} */ const nodes = [];
   /** @type {number[]} */ const rounds = []; // The loop rounds we are inside of right now.
-  /** @type {[number, number][]} */ const around = []; // The endless loops around this spot, outermost first.
+  /** @type {[number, number][]} */ const outer = []; // The endless loops around this spot, outermost first.
   let gates = 0;
   /** @type {Map<number, Node>} */ const groupNodes = new Map();
   /** @type {Set<number>} */ const open = new Set();
@@ -76,7 +76,7 @@ export function buildGraph(regex, cap = 1500) {
     switch (n.type) {
       case 'set': {
         if (++characters > cap * 2) rough = true;
-        return add({ set: numberOf(n.set), next: k, span: around[0] ?? [n.from, n.to], rounds: new Set(rounds) });
+        return add({ set: numberOf(n.set), next: k, span: outer[0] ?? [n.from, n.to], rounds: new Set(rounds) });
       }
       case 'seq': return n.items.reduceRight((next, item) => gen(item, next), k);
       case 'alt': return add({ ways: n.options.map((o) => gen(o, k)) });
@@ -85,8 +85,8 @@ export function buildGraph(regex, cap = 1500) {
         // After $ there is nothing, or with the m flag a new line.
         if (n.kind === 'end') return add({ ways: n.multiline ? [k] : [], only: NEWLINE, atEnd: k });
         return n.kind === 'start' && !n.multiline ? add({ ways: [k], onlyFirst: true }) : k;
-      // A lookahead reads the same text and then throws the result away.
-      case 'look': return n.behind ? k : add({ ways: [add({ ways: [k], only: allowedNext(n) }), gen(n.node, DEAD)] });
+      // A lookahead reads the same text and then throws the result away. A lookbehind reads the text that led here once more.
+      case 'look': return n.behind ? add({ ways: [k, gen(n.node, k)] }) : add({ ways: [add({ ways: [k], only: allowedNext(n) }), gen(n.node, DEAD)] });
       case 'backref': {
         const index = n.name ? regex.names.get(n.name) ?? 0 : n.index;
         const target = groupNodes.get(index);
@@ -118,9 +118,9 @@ export function buildGraph(regex, cap = 1500) {
         if (max === Infinity) {
           /** @type {{ ways: number[] }} */ const head = { ways: [] };
           const at = add(head);
-          around.push([n.from, n.to]);
+          outer.push([n.from, n.to]);
           const body = round(at);
-          around.pop();
+          outer.pop();
           head.ways = [body, k];
           entry = min === 0 ? at : body;
           min = Math.max(0, min - 1);
@@ -138,13 +138,14 @@ export function buildGraph(regex, cap = 1500) {
   /** @type {number[]} */ const nodeOf = [];
   /** @type {number[]} */ const label = [];
   /** @type {[number, number][]} */ const spans = [];
+  /** @type {Set<number>[]} */ const around = []; // The loops this spot is in, as numbers.
   /** @type {Edge[][]} */ const edges = [];
   /** @type {number[]} */ const done = []; // Is the regex happy after this spot? 2: yes. 1: if the text ends here. 0: no.
   /** @type {(import('./charset.js').Set | undefined)[]} */ const doneBefore = []; // Or if one of these characters comes next.
 
   /** @param {number} i @param {import('./charset.js').Set | undefined} only @returns {number} -1 if nothing is allowed here. */
   function spot(i, only) {
-    const n = /** @type {{ set: number, span: [number, number] }} */ (nodes[i]);
+    const n = /** @type {{ set: number, span: [number, number], rounds: Set<number> }} */ (nodes[i]);
     const set = only ? intersect(sets[n.set], only) : sets[n.set];
     if (!set.length) return -1;
     const id = only ? numberOf(set) : n.set;
@@ -154,6 +155,7 @@ export function buildGraph(regex, cap = 1500) {
       spots.set(key, (at = nodeOf.push(i) - 1));
       label.push(id);
       spans.push(n.span);
+      around.push(n.rounds);
       if (at > cap * 2) rough = true;
     }
     return at;
@@ -204,12 +206,13 @@ export function buildGraph(regex, cap = 1500) {
     search = label.length;
     label.push(numberOf(ANY));
     spans.push([0, 0]);
+    around.push(new Set());
     edges.push([{ to: search, twice: false }, ...again.list]);
     done.push(again.end);
     doneBefore[search] = again.before;
     start = [{ to: search, twice: false }, ...start];
   }
-  return { sets, label, spans, edges, done, doneBefore, start, search, rough };
+  return { sets, label, spans, around, edges, done, doneBefore, start, search, rough };
 }
 
 /** Does every match have to begin at the start of the text? @param {Node} n @returns {boolean} */
@@ -237,7 +240,7 @@ function anchored(n) {
  * @returns {{ suspects: Suspect[], complete: boolean }}
  */
 export function findSuspects(graph, budget = 3_000_000) {
-  const { sets, label, spans, edges, start, search } = graph;
+  const { sets, label, spans, around, edges, start, search } = graph;
   const count = label.length;
   let work = budget;
   let skipped = false;
@@ -260,26 +263,30 @@ export function findSuspects(graph, budget = 3_000_000) {
   for (const { list } of loops) {
     if (list[0] === search) continue;
     // Walk the loop with two fingers. If they part and meet again at home, there are two ways round.
-    let longest = Infinity;
+    // A big loop can hold smaller ones. One of them may get stuck where the big one never does, so each gets its own walk.
     const before = work;
-    for (const [i, home] of list.entries()) {
-      // The first few homes answer the question. The others only look for a smaller loop inside this one, and get less time.
-      if (i === 6) work = Math.min(before, 600_000);
-      const pump = twoWays(home, longest);
-      if (pump === null || work <= 0) break;
-      if (!pump.length) continue;
-      longest = pump.length;
-      const prefix = shortest(home);
-      if (prefix !== null) suspects.push({ kind: 'loop', prefix, pump, home, spans: [spans[home]] });
-    }
-    if (list.length > 6 && longest < Infinity) {
-      if (work <= 0) skipped = true;
-      work = before;
+    const inner = list.length > 1 ? [...new Set(list.flatMap((at) => [...around[at]]))].slice(0, 12) : [];
+    for (const [i, loop] of [-1, ...inner].entries()) {
+      const homes = loop < 0 ? list : list.filter((at) => around[at].has(loop));
+      if (loop >= 0 && homes.length === list.length) continue;
+      if (i) work = Math.min(before, 200_000);
+      /** @type {{ home: number, pump: import('./charset.js').Set[] } | null} */ let best = null;
+      for (const home of homes.slice(0, 6)) {
+        const pump = twoWays(home, best ? best.pump.length : Infinity, loop);
+        if (pump === null || work <= 0) break;
+        if (pump.length) best = { home, pump };
+      }
+      if (i) {
+        if (work <= 0) skipped = true;
+        work = before;
+      } else if (!best) break; // If the big loop has only one way round, so do the small ones.
+      const prefix = best && shortest(best.home);
+      if (best && prefix !== null) suspects.push({ kind: 'loop', prefix, pump: best.pump, home: best.home, spans: [spans[best.home]] });
     }
   }
 
-  /** @param {number} home @param {number} longest @returns {import('./charset.js').Set[] | null} Empty if there is nothing shorter, null if there is none at all. */
-  function twoWays(home, longest) {
+  /** @param {number} home @param {number} longest @param {number} loop Stay inside this loop. @returns {import('./charset.js').Set[] | null} Empty if there is nothing shorter, null if there is none at all. */
+  function twoWays(home, longest, loop) {
     /** @type {Map<number, { from: number, set: import('./charset.js').Set }>} */ const seen = new Map();
     const key = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ split) => (a * count + b) * 2 + split;
     const goal = key(home, home, 1);
@@ -294,6 +301,7 @@ export function findSuspects(graph, budget = 3_000_000) {
         const b = Math.floor(state / 2) % count;
         for (const x of inside[a]) for (const y of inside[b]) {
           if (--work <= 0) return [];
+          if (loop >= 0 && !(around[x.to].has(loop) && around[y.to].has(loop))) continue;
           const set = common(x.to, y.to);
           if (!set.length) continue;
           const to = key(x.to, y.to, split || x.to !== y.to || (a === b && x.twice) ? 1 : 0);
