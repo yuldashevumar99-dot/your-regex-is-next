@@ -12,9 +12,13 @@
   "bin": { "your-regex-is-next": "bin/cli.js" },
   "exports": "./src/index.js",
   "files": ["bin", "src"],
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.0"
+  },
   "scripts": {
     "test": "node --test",
-    "types": "npx --yes -p typescript@5.9 -p @types/node@22 -c \"tsc && tsc -p tsconfig.page.json\"",
+    "types": "tsc && tsc -p tsconfig.page.json",
     "page": "python3 -m http.server 8080 --bind 127.0.0.1"
   }
 }

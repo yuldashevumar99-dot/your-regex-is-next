@@ -388,9 +388,9 @@ export function findSuspects(graph, budget = 3_000_000) {
       if (!seen.has(goal)) continue;
       const prefix = p === search ? '' : shortest(p);
       const pump = trace(seen, goal);
-      const key2 = prefix + pump.map((s) => s.join()).join('/');
-      if (prefix === null || hits.has(key2)) continue;
-      hits.add(key2);
+      const name = prefix + pump.map((s) => s.join()).join('/');
+      if (prefix === null || hits.has(name)) continue;
+      hits.add(name);
       solved.add(`${first.id}>${second.id}`);
       suspects.push({ kind: 'pair', prefix, pump, home: q, spans: first.id === component[search] ? [spans[q]] : [spans[p], spans[q]] });
     }
