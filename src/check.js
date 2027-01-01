@@ -1,4 +1,4 @@
-import { MAX, NEWLINE, WORD, corners, intersect, negate, pick, union } from './charset.js';
+import { MAX, NEWLINE, WORD, corners, has, intersect, negate, pick, union } from './charset.js';
 import { buildGraph, findEndings, findSuspects, setsAfter } from './graph.js';
 import { Unsupported, parse } from './parse.js';
 import { compile, run } from './vm.js';
@@ -84,7 +84,7 @@ export function check(source, flags = '') {
   let worst;
   for (const { attack, score, spans, loop } of real.slice(0, 3)) {
     if (worst && score > worst.length) break; // Sorted, so the others need even more.
-    const found = measure(program, shrink(program, attack, score, budget), loop);
+    const found = measure(program, foreign(program, shrink(program, attack, score, budget), graph.sets, budget), loop);
     if (found && (!worst || found.length < worst.length)) worst = { ...found, spans };
     if (worst?.verdict === 'exponential') break;
   }
@@ -175,6 +175,25 @@ function shrink(program, attack, score, budget) {
       const shorter = { ...attack, [part]: Array.from(attack[part]).filter((_, at) => at !== i).join('') };
       const better = shorter.pump ? tryOut(program, shorter, budget) : 0;
       if (better && better <= score * 1.001) (attack = shorter), (score = better);
+    }
+  }
+  return attack;
+}
+
+/**
+ * The engine keeps two versions of a regex: one for texts in Latin letters and one for all others. The Latin one
+ * knows that nothing in its text can ever match [а-я], so it gives up at once. One foreign letter brings in the other.
+ * @param {ReturnType<typeof compile>} program @param {Attack} attack @param {Set[]} sets @param {{ steps: number }} budget
+ */
+function foreign(program, attack, sets, budget) {
+  const never = union(...sets.filter((s) => s.length && s[0][0] > 0xff));
+  if (!never.length || /[^\0-\xff]/.test(attack.prefix + attack.pump + attack.suffix)) return attack;
+  const score = tryOut(program, attack, budget);
+  const letters = ['ж', 'あ', '…'].sort((a, b) => Number(has(never, a.charCodeAt(0))) - Number(has(never, b.charCodeAt(0))));
+  for (const letter of letters) {
+    for (const next of [{ ...attack, suffix: letter }, { ...attack, suffix: attack.suffix + letter }, { ...attack, prefix: letter + attack.prefix }]) {
+      const still = tryOut(program, next, budget);
+      if (still && still <= score * 1.05) return next;
     }
   }
   return attack;

@@ -1,4 +1,4 @@
-// Regexes with a history. Every one of these has frozen something real, and every one is fixed today.
+// Regexes with a history, all of them fixed today. Then the smallest example of every kind.
 
 export const SLOW = {
   'Cloudflare, July 2019: one firewall rule took down half the websites you know':
@@ -15,6 +15,8 @@ export const SLOW = {
   'Hidden behind a lookahead': ['^(?=(a+)+b)a', ''],
   'Hidden behind a backreference': [String.raw`^(?:(a)\1?)+$`, ''],
   'Only with the i flag': ['^(a|A)*$', 'i'],
+  'Only with a foreign letter in the text': [String.raw`\s+год`, ''],
+  'The same, but exponential': [String.raw`^(\w+\s?)*ё$`, ''],
 };
 
 export const FINE = {

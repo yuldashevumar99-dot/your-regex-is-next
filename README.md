@@ -25,11 +25,11 @@ src/validate.js:1:30
 Read 4 regexes in 1 file. 1 can freeze.
 ```
 
-It reads JavaScript and TypeScript and needs nothing but Node.js 20. For each regex that looks bad, it works out a text, fires it at your own Node.js and takes the time. A regex that doesn't get stuck isn't in the list.
+It reads JavaScript and TypeScript and needs nothing but Node.js 20 or newer. For each regex that looks bad, it works out a text, fires it at your own Node.js and takes the time. A regex that doesn't get stuck isn't in the list.
 
 | Option | What it does |
 |:--|:--|
-| `--length 5000` | The longest text a stranger can send you. Default: 100,000 characters. What needs more than that isn't reported. |
+| `--length n` | The longest text a stranger can send you. Default: 100,000 characters. What needs more than that isn't reported. |
 | `--json` | The same as JSON |
 | `--github` | The same as comments on a pull request |
 | `--no-proof` | Only count, don't fire. Faster, less exact. |
